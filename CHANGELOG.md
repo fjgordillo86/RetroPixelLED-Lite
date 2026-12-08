@@ -1,5 +1,28 @@
 ## 📝 Changelog (Registro de Cambios)
 
+### [v3.1.8] - 2026-12-08
+**Retro Pixel LED Lite: "Efectos"**
+
+#### ✨ Añadido
+* **Efectos de entrada para el texto:** además de deslizar, el mensaje puede entrar con **Subir**, **Letra a letra**, **Fundido** o **Lluvia de letras**. Se queda fijo unos segundos (pausa de 1 a 15 s) y se repite hasta que llega otro texto o se pulsa Stop. Se elige desde la PWA, en `Home → Texto`.
+* **Textos largos con efectos:** si el texto no cabe en el panel, se reparte por palabras en páginas y cada página hace su entrada, pausa y salida con el efecto elegido. Si una palabra sola es más ancha que el panel (o el texto supera las 24 páginas), se usa el deslizamiento de siempre.
+* **Elegir qué relojes dinámicos salen:** en los modos **Aleatoria** y **Rotar** se marca o desmarca cada cara con un toque (la PWA muestra un contador de caras activas y no deja desmarcar la última). El panel solo usa las marcadas.
+* **Nuevo reloj dinámico: Duck Hunt (8 bits).** Ya son **28 temas**.
+
+#### ⚙️ Mejoras / Cambios Internos
+* **`POST /texto`:** admite los campos opcionales `effect` (`scroll`, `rise`, `letters`, `fade`, `rain`) y `pause` (500–30000 ms). Sin ellos se mantiene el deslizamiento, así que Home Assistant y las versiones anteriores de la PWA siguen funcionando igual.
+* **Animación sin parpadeo extra:** cada fotograma repinta la pantalla completa, válido con y sin `DOUBLE_BUFF`, y durante la pausa no se repinta nada.
+* **Selección de caras:** máscara de bits `dynMask`, guardada como `DYN_MASK` en `config.ini`, expuesta en `GET /status` y `POST /control`, e incluida en la copia y restauración de ajustes. Máscara vacía o ausente = todas las caras.
+* **Duck Hunt** se añade al final de `RD_CARAS`, así que los índices guardados de las caras anteriores no cambian.
+* **PWA 2.0.5.**
+
+#### ⚠️ Nota de actualización
+* **Desde la v3.1.4 o superior** puedes pasar a la v3.1.8 por OTA.
+* Para usar los efectos y la selección de caras con la PWA servida desde la SD, pulsa **ACTUALIZAR INTERFAZ** en 🔄 y recibirás la interfaz nueva.
+* Si tu `config.ini` no tiene `DYN_MASK`, todas las caras participan en Aleatoria y Rotar, como hasta ahora.
+
+---
+
 ### [v3.1.7] - 2026-11-14
 **Retro Pixel LED Lite: "iOS"**
 
