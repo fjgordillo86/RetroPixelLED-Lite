@@ -14,7 +14,7 @@
 - **Flicker-free animation:** Each frame repaints the full screen—working both with and without `DOUBLE_BUFF`—and nothing is repainted during the pause.
 - **Face selection:** `dynMask` bitmask saved as `DYN_MASK` in `config.ini`, exposed in `GET /status` and `POST /control`, and included in settings backup and restore. Empty or missing mask = all faces enabled.
 - **Duck Hunt** is appended to the end of `RD_CARAS`, so saved indices for previous faces remain unchanged.
-- **PWA 2.0.5.**
+- **PWA 2.0.2.**
 
 #### ⚠️ Upgrade Note
 - **From v3.1.4 or higher**, you can upgrade to v3.1.8 via OTA.
