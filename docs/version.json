@@ -1,11 +1,10 @@
 {
-  "v": 317,
-  "web": 201,
+  "v": 318,
+  "web": 202,
   "url": "https://github.com/fjgordillo86/RetroPixelLED-Lite/raw/refs/heads/main/docs/firmware.bin",
   "notes": [
-    "PWA en iPhone, iPad y Mac.",
-    "Actualización de la interfaz desde la PWA.",
-    "Página de recuperación.",
-    "Organización del menu Reloj en el OSD."
+    "Nuevos efectos de transición en modo Texto.",
+    "Selecciona que relojes quieres mostrar.",
+    "Nuevo Reloj 8bits estilo Duck Hunt."
   ]
 }
