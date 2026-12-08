@@ -1,7 +1,7 @@
 # ✨ Retro Pixel LED Lite
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-3.1.7-blue">
+  <img alt="Version" src="https://img.shields.io/badge/version-3.1.8-blue">
   <img alt="Platform" src="https://img.shields.io/badge/platform-ESP32-informational">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Status" src="https://img.shields.io/badge/status-active-success">
@@ -45,7 +45,7 @@ And the clock has a life of its own: animated **dynamic clocks** featuring chara
 
 ## 📑 Table of Contents
 
-1. [🆕 What's new in the current version](#-whats-new-in-v317-lite)
+1. [🆕 What's new in the current version](#-whats-new-in-v318-lite)
 2. [🚀 Quick Guide](#-quick-guide-getting-started)
 3. [🎛️ Main Features](#️-main-features)
    - [🖥️ OSD Menu](#️-osd-menu-smart-navigation)
@@ -69,7 +69,7 @@ And the clock has a life of its own: animated **dynamic clocks** featuring chara
 6. [🕹️ Arcade Integration](#️-arcade-integration-batocera-recalbox-retrobat-or-replayos)
 7. [🏠 Home Assistant Integration](#-home-assistant-integration-complete-guide)
 8. [🧠 Internal Architecture / Core Lite](#-internal-architecture--core-lite)
-9. [📜 Detailed Changelog](#-detailed-changelog-v300--v317)
+9. [📜 Detailed Changelog](#-detailed-changelog-v300--v318)
 10. [🛒 Bill of Materials](#-bill-of-materials)
 11. [🔌 Connections (Pinout)](#-connections)
 12. [🛠️ Roadmap](#️-roadmap)
@@ -77,16 +77,17 @@ And the clock has a life of its own: animated **dynamic clocks** featuring chara
 
 ---
 
-## 🆕 What's New in v3.1.7 Lite
+## 🆕 What's New in v3.1.8 Lite
 
-- **🍎 PWA on iPhone, iPad, and Mac:** Safari blocks `http://` requests from an `https://` page, so the GitHub Pages PWA couldn't communicate with the panel. Now the panel serves the PWA directly from its SD card at `http://retropixel.local/` (or its IP) and works on any device. [See how to use it](#️-installation-and-configuration-de-la-pwa).
-- **🌐 Updating the interface from the PWA:** **UPDATE INTERFACE** button under 🔄. The panel reboots, downloads the latest interface from GitHub to `/web` on the SD card, and the page reloads automatically. If it fails, it keeps the previous version.
-- **🛟 Recovery Page:** if the SD card doesn't have the interface, `http://IP/` displays a minimal page with a button to download it.
-- **↔️ Both methods remain available:** the GitHub Pages version (Android and PC, installable and offline) and the SD card version (any device).
+- **💬 Text entrance effects:** In addition to scrolling, messages can now enter with **Rise**, **Letter by letter**, **Fade**, or **Letter rain**. It stays static for a few seconds (1 to 15 s pause) and repeats until you send another message or press Stop. Selectable from the PWA under `Home → Text`.
+- **📄 Long texts with effects:** If the text does not fit on the panel, it is split by words into pages, and each page performs its entrance, pause, and exit with the chosen effect. If a single word is wider than the panel (or the text exceeds 24 pages), it falls back to standard scrolling.
+- **✅ Choose which dynamic clocks appear:** In **Random** and **Rotate** modes, check or uncheck each theme with a tap; the panel only uses the selected ones. Your selection is saved in `config.ini` (`DYN_MASK`). With all selected, everything works just as before.
+- **🦆 New dynamic clock: Duck Hunt (8-bit).** Now featuring **28 themes**.
+- **🔁 Backward compatible:** A message sent without an effect (Home Assistant, older PWA versions) continues scrolling as usual.
 
-> ⚠️ **When updating from versions prior to v3.1.4:** since that version, the *Minimal SPIFFS* partition scheme is used (1.9 MB for the app with OTA) and the firmware no longer fits in the old space. It cannot be installed via OTA: reinstall it from the web installer. Data saved in internal memory will be erased (active playlist, timer settings); settings and GIFs on the SD card are preserved. If you already have v3.1.4 or v3.1.5... you can upgrade to v3.1.7 via OTA.
+> ⚠️ **When updating from versions prior to v3.1.4:** since that version, the *Minimal SPIFFS* partition scheme is used (1.9 MB for the app with OTA) and the firmware no longer fits in the old space. It cannot be installed via OTA: reinstall it from the web installer. Data saved in internal memory will be erased (active playlist, timer settings); settings and GIFs on the SD card are preserved. If you already have v3.1.4 or v3.1.5... you can upgrade to v3.1.8 via OTA.
 
-For details on previous versions (Arcade GIF marquees, WiFi reconnection, IP in OSD menu...), see the [Detailed Changelog](#-detailed-changelog-v300--v317).
+For details on previous versions (Arcade GIF marquees, WiFi reconnection, IP in OSD menu...), see the [Detailed Changelog](#-detailed-changelog-v300--v318).
 
 ---
 
@@ -216,30 +217,43 @@ Modern web app to control the panel from any device (mobile, tablet, computer) c
 | **Panel IP** | You type it (⚙) | Automatic |
 | **Saved settings** | Independent | Independent (each address saves its own) |
 
+https://github.com/user-attachments/assets/f5231448-7862-4476-901e-ac25ac7f4248
+
+The interface is divided into **6 sections**:
+
+**1️⃣ Home Page (Home)**
+- **☀️ Brightness control:** 0–100% slider with instant application, no reboot required.
+- **🎛️ Mode selector:** GIF, Clock, or Real-Time Text.
+  - **GIF Mode:** active playlist + shuffle toggle.
+  - **Clock Mode:** *Lite / Dynamic Clock* selector. Lite: styles, colors (palette + custom RGB), background, and position. Dynamic: theme grid with thumbnails, Movies, Anime, and 8/16-bit filters, plus Fixed, Random, and Rotate modes. In Random and Rotate, each face can be checked or unchecked with a tap to choose which ones participate. *(new in v3.1.8)*
+  - **Text Mode:** live matrix preview as you type, with color, font, speed, and **entrance effect**.
+- **🔌 Connection status:** visual indicator (green/red) for Wi-Fi.
+
 **2️⃣ Timer ⏰**
-- Toggle enable/disable.
-- Power ON and Power OFF time (24h format).
-- Immediate manual ON/OFF override button.
-- Current status: Active (✓ green) or Sleeping (● gray).
+- Enable/disable with a toggle.
+- Power-on and power-off times (24-hour format).
+- Immediate manual power on/off button (override).
+- Current status: on (✓ green) or asleep (● gray).
 
 **3️⃣ Text Mode**
-- Real-time 26×7 matrix preview while typing.
+- Real-time 26×7 matrix preview as you type.
 - Color selector: 9-color palette + custom hex picker.
-- **Font Selector:** `Bold`, `SemiBold`, `Regular`, `Light` — *(new in v3.1.2)*.
-- Speed control: 5-200ms/step slider with live preview.
+- **Font selector:** `Bold`, `SemiBold`, `Regular`, `Light` — *(new in v3.1.2)*.
+- Speed control: 5–200 ms/step slider with live preview.
+- **Entrance effect:** Scroll, Rise, Letter by letter, Fade, or Rain, with a **pause** of 1 to 15 s between entrance and exit. For long texts, it is split by words into pages. The preview continues to show scrolling. *(new in v3.1.8)*.
 - "▶ Send" and "■ Stop" buttons.
 
 **4️⃣ Update 🔄**
-- **Firmware OTA:** Checks GitHub and automatically updates if a newer version is found.
-- **New Version Notice:** An amber dot over the 🔄 icon alerts you when a update is available; opening the modal reveals the version number and changelog. *(new in v3.1.5)*
-- **Language download:** fetches the `.json` files from GitHub to `/idiomas` on the SD.
-- **Web interface (only when opening the PWA from the SD):** **UPDATE INTERFACE** button; downloads `index.htm.gz` from GitHub to `/web` on the SD. An amber dot over 🔄 notifies when a new interface is available. *(new in v3.1.7)*
+- **Firmware OTA:** checks GitHub and updates automatically if a new version is available.
+- **New version alert:** an amber dot over the 🔄 icon indicates a new version is available; opening the modal shows which version it is and its release notes. *(new in v3.1.5)*
+- **Language download:** fetches `.json` files from GitHub into `/idiomas` on the SD card.
+- **Web interface (only when opening the PWA from the SD card):** **UPDATE INTERFACE** button; downloads `index.htm.gz` from GitHub to `/web` on the SD card. An amber dot over 🔄 alerts you when a new interface is available. *(new in v3.1.7)*
 
 **5️⃣ Settings 🛠**
 
-Remote editing of `config.ini`, organized across 7 sections: WiFi (SSID, Password, Show IP on boot, Timezone), Hardware (number of panels, RGB/RBG/GBR color order, brightness, I2S speed, refresh rate, buffering, anti-ghosting), Arcade (Batocera, Recalbox, ReplayOS, or None), Scrolling Text, Clock (active, particle transition, interval, duration, style, color), Weather (enable, city, API key, interval, custom text over clock), and Language (ES, EN, FR...).
+Remote editing of `config.ini`, organized into 7 sections: Wi-Fi (SSID, password, show IP on boot, time zone), Hardware (number of panels, RGB/RBG/GBR color order, brightness, I2S speed, refresh rate, buffering, anti-ghosting), Arcade (Batocera, Recalbox, ReplayOS, or none), Scrolling Text, Clock (enabled, particle transition, interval, duration, style, color), Weather (enable, city, API key, interval, text over clock), and Language (ES, EN, FR...).
 
-Automatic reboot after saving, only when necessary for changes to take effect.
+Automatic reboot after saving, only when the change requires it.
 
 **6️⃣ About ℹ️** *(new in v3.1.5)*
 
@@ -322,6 +336,7 @@ Each theme is a small animated stage with the built-in clock. It is selected fro
 | ![Mario](../docs/img/relojes/Mario.gif)<br>**Mario** | ![Luigi](../docs/img/relojes/Luigi.gif)<br>**Luigi** | ![Peach](../docs/img/relojes/Peach.gif)<br>**Peach** |
 | ![Space Invaders](../docs/img/relojes/SpaceInvaders.gif)<br>**Space Invaders** | ![Pac-Man](../docs/img/relojes/Pacman.gif)<br>**Pac-Man** | ![Tetris](../docs/img/relojes/Tetris.gif)<br>**Tetris** |
 | ![Zelda](../docs/img/relojes/Zelda.gif)<br>**Zelda** | ![Donkey Kong](../docs/img/relojes/DonkeyKong.gif)<br>**Donkey Kong** | ![Bubble Booble](../docs/img/relojes/BubbleBooble.gif)<br>**Bubble Booble** |
+| ![Duck Hunt](../docs/img/relojes/DuckHunt.gif)<br>**Duck Hunt** |
 
 </details>
 
@@ -356,7 +371,9 @@ Each theme is a small animated stage with the built-in clock. It is selected fro
 
 </details>
 
-**Selection modes:** Fixed theme, **Random** (a different one each time) or **Rotate** (cycling through them in order).
+**Selection modes:** Fixed theme, **Random** (a different one each time), or **Rotate** (cycling through in order).
+
+**Choose which faces participate** *(new in v3.1.8)*: In Random and Rotate modes, the PWA displays all faces with an active counter (for example, `17 / 28 active`). Tap a face to check or uncheck it; unchecked faces appear dimmed. The 8/16-bit, Anime, and Movies filters help locate them. At least one face always remains selected. The selection is saved in `DYN_MASK` and does not affect Fixed mode.
 
 - **Weather:** using a free OpenWeatherMap API key, it displays the temperature and weather icon above the clock, along with a customizable message (`WEATHER_MSG`). See [how to get your weather API key](#5--how-to-get-your-weather-api-key).
 
@@ -504,7 +521,7 @@ The `config.ini` file is located in the [Contenido SD](https://github.com/fjgord
 
 ```ini
 # ============================================================
-# 🕹️ RETRO PIXEL LED LITE v3.1.7 - CONFIGURATION FILE
+# 🕹️ RETRO PIXEL LED LITE v3.1.8 - CONFIGURATION FILE
 # ============================================================
 # Note: Do not leave spaces around the '=' symbol.
 # Correct example: BRIGHTNESS=40
@@ -555,12 +572,14 @@ RANDOM_MODE=1
 AUTO_CLOCK_INT=6
 # Duration: How many seconds the clock is displayed
 CLOCK_DURATION=30
-# Dynamic clock: 0=OFF (Lite clock), 1..N=theme number from 1 to 27 (1=Mario)
+# Dynamic clock: 0=OFF (Lite clock), 1..N=theme number from 1 to 28 (1=Mario)
 DYN_CLOCK=23
 # Dynamic clock mode: 0=Fixed (always the theme in DYN_CLOCK), 1=Random, 2=Rotate
 DYN_MODE=1
 # Minutes between theme changes in Rotate mode (DYN_MODE=2): 1-240
 DYN_ROT=5
+# Themes participating in Random and Rotate: bitmask (bit 0 = Mario). 0 = all
+DYN_MASK=0
 # Styles: 0=Solid, 1=Aurora, 2=Rainbow, 3=Gradient, 4=Fire, 5=Glitch
 CLOCK_STYLE=2
 # Name of the background you want to apply to the clock, e.g., Mario.bmp
@@ -720,10 +739,14 @@ Technical details describing internal system operations:
 
 ---
 
-## 📜 Detailed Changelog (v3.0.0 → v3.1.7)
+## 📜 Detailed Changelog (v3.0.0 → v3.1.8)
 
 | Feature | Technical Detail | Benefit |
 | :--- | :--- | :--- |
+| **💬 Text entrance effects** | `POST /texto` accepts `effect` (`scroll`, `rise`, `letters`, `fade`, `rain`) and `pause` (500–30000 ms). Each animation frame repaints the full screen (works with and without `DOUBLE_BUFF`), and nothing is repainted during the pause. Without `effect`, scrolling is kept. | **More eye-catching messages**, without changing anything in Home Assistant or existing integrations. |
+| **📄 Paged long text** | If the text does not fit, it is split by words into pages (up to 24, up to 32 letters each), and each performs entrance, pause, and exit. A single word wider than the panel, or more than 24 pages, falls back to scrolling. | **Effects work for long phrases too.** |
+| **✅ Face selection (Random/Rotate)** | `dynMask` bitmask: `DYN_MASK` in `config.ini`, `dynMask` in `GET /status` and `POST /control`, and included in settings backup and restore. Empty mask = all; the PWA prevents unchecking the last one. | **Random and Rotate only with your favorite faces.** |
+| **🦆 Duck Hunt dynamic clock** | New 8-bit face at the end of `RD_CARAS` (28 themes), without altering saved indices of previous ones. | **More variety** in dynamic clocks. |
 | **🍎 PWA from SD (iOS/Mac)** | The panel serves `/web/index.htm.gz` from the SD card over HTTP using `serveStatic` (gzip, `Cache-Control: no-cache`), registered last so it doesn't override API routes. The PWA detects if it's served by the panel (`EN_PANEL`) and uses relative paths and the panel's own IP, avoiding mixed content. Same `index.htm` as on GitHub Pages. | **The PWA works on iPhone, iPad, and Mac**, without needing HTTPS on the ESP32. |
 | **🌐 Interface Update** | `POST /web/actualizar` sets a flag in `Preferences` and reboots; in `setup()` (with Wi-Fi active and the panel off, leaving RAM free), it downloads `index.htm.gz` from GitHub to `.tmp`, validates it (file size, `Content-Length`, and `1F 8B` gzip header), backs up the previous version as `.bak`, and restores it if anything fails. `GET /web/estado` reports the result. | **Update the interface without removing the SD card**, keeping the previous version as a backup. |
 | **🛟 Recovery Page** | If `/web/index.htm.gz` does not exist, `GET /` returns a minimal page with a button to download it. | **You never lose access** to the interface. |
