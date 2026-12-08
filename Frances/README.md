@@ -1,7 +1,7 @@
 # ✨ Retro Pixel LED Lite
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-3.1.7-blue">
+  <img alt="Version" src="https://img.shields.io/badge/version-3.1.8-blue">
   <img alt="Plateforme" src="https://img.shields.io/badge/plateforme-ESP32-informational">
   <img alt="Licence" src="https://img.shields.io/badge/licence-MIT-green">
   <img alt="Statut" src="https://img.shields.io/badge/statut-actif-success">
@@ -45,7 +45,7 @@ Et l'horloge a sa propre vie : des **horloges dynamiques** animées avec des per
 
 ## 📑 Sommaire
 
-1. [🆕 Nouveautés de la version actuelle](#-nouveautés-de-la-version-v317-lite)
+1. [🆕 Nouveautés de la version actuelle](#-nouveautés-de-la-version-v318-lite)
 2. [🚀 Guide rapide](#-guide-rapide-premiers-pas)
 3. [🎛️ Fonctionnalités principales](#️-fonctionnalités-principales)
    - [🖥️ Menu OSD](#️-menu-osd-navigation-intelligente)
@@ -69,7 +69,7 @@ Et l'horloge a sa propre vie : des **horloges dynamiques** animées avec des per
 6. [🕹️ Intégration Arcade](#️-intégration-arcade-batocera-recalbox-retrobat-ou-replayos)
 7. [🏠 Intégration Home Assistant](#-intégration-home-assistant-guide-complet)
 8. [🧠 Architecture interne / Core Lite](#-architecture-interne--core-lite)
-9. [📜 Historique détaillé des modifications](#-historique-détaillé-des-modifications-v300--v317)
+9. [📜 Historique détaillé des modifications](#-historique-détaillé-des-modifications-v300--v318)
 10. [🛒 Liste du matériel](#-liste-du-matériel)
 11. [🔌 Connexions (Pinout)](#-connexions)
 12. [🛠️ Feuille de route (Roadmap)](#️-feuille-de-route-roadmap)
@@ -77,16 +77,17 @@ Et l'horloge a sa propre vie : des **horloges dynamiques** animées avec des per
 
 ---
 
-## 🆕 Nouveautés de la version v3.1.7 Lite
+## 🆕 Nouveautés de la version v3.1.8 Lite
 
-- **🍎 PWA sur iPhone, iPad et Mac :** Safari bloque les requêtes `http://` depuis une page `https://`, de sorte que la PWA de GitHub Pages ne pouvait pas communiquer avec le panneau. Désormais, le panneau sert la PWA depuis sa carte SD sur `http://retropixel.local/` (ou son IP) et fonctionne sur n'importe quel appareil. [Voir comment l'utiliser](#️-installation-et-configuration-de-la-pwa).
-- **🌐 Mise à jour de l'interface depuis la PWA :** bouton **METTRE À JOUR L'INTERFACE** sous 🔄. Le panneau redémarre, télécharge la dernière interface depuis GitHub vers `/web` sur la carte SD et la page se recharge toute seule. En cas d'échec, il conserve l'ancienne version.
-- **🛟 Page de récupération :** si la carte SD ne contient pas l'interface, `http://IP/` affiche une page minimale avec un bouton pour la télécharger.
-- **↔️ Les deux méthodes restent disponibles :** la version GitHub Pages (Android et PC, installable et hors ligne) et la version carte SD (tout appareil).
+- **💬 Effets d'entrée pour le texte :** En plus du défilement, le message peut désormais apparaître avec **Montée**, **Lettre par lettre**, **Fondu** ou **Pluie de lettres**. Il reste fixe quelques secondes (pause de 1 à 15 s) et se répète jusqu'à l'envoi d'un autre texte ou un appui sur Stop. Choix disponible depuis la PWA dans `Accueil → Texte`.
+- **📄 Textes longs avec effets :** Si le texte ne tient pas sur le panneau, il est découpé par mots en pages, et chaque page effectue son entrée, sa pause et sa sortie avec l'effet choisi. Si un seul mot est plus large que le panneau (ou si le texte dépasse 24 pages), le défilement classique est utilisé.
+- **✅ Choisissez les horloges dynamiques affichées :** Dans les modes **Aléatoire** et **Rotation**, cochez ou décochez chaque thème d'un simple toucher ; le panneau n'utilise que ceux sélectionnés. La sélection est enregistrée dans `config.ini` (`DYN_MASK`). Lorsque tous sont cochés, tout fonctionne comme avant.
+- **🦆 Nouvelle horloge dynamique : Duck Hunt (8 bits).** Désormais **28 thèmes** disponibles.
+- **🔁 Rétrocompatible :** Un texte envoyé sans effet (Home Assistant, anciennes versions de la PWA) continue de défiler comme d'habitude.
 
-> ⚠️ **Lors de la mise à jour depuis des versions antérieures à la v3.1.4 :** à partir de cette version, le schéma de partition *Minimal SPIFFS* est utilisé (1,9 Mo pour l'application avec OTA) et le firmware ne rentre plus dans l'ancien espace. Il ne peut pas être installé par OTA : réinstallez-le depuis l'installateur Web. Les données enregistrées dans la mémoire interne seront effacées (playlist active, paramètres de minuterie) ; la configuration et les GIFs sur la carte SD sont conservés. Si vous possédez déjà la version v3.1.4 ou v3.1.5... vous pouvez passer à la v3.1.7 par OTA.
+> ⚠️ **Lors de la mise à jour depuis des versions antérieures à la v3.1.4 :** à partir de cette version, le schéma de partition *Minimal SPIFFS* est utilisé (1,9 Mo pour l'application avec OTA) et le firmware ne rentre plus dans l'ancien espace. Il ne peut pas être installé par OTA : réinstallez-le depuis l'installateur Web. Les données enregistrées dans la mémoire interne seront effacées (playlist active, paramètres de minuterie) ; la configuration et les GIFs sur la carte SD sont conservés. Si vous possédez déjà la version v3.1.4 ou v3.1.5... vous pouvez passer à la v3.1.8 par OTA.
 
-Pour le détail des versions antérieures (marqueurs GIF en Arcade, reconnexion WiFi, IP dans le menu OSD...), consultez l'[Historique des modifications](#-historique-détaillé-des-modifications-v300--v317).
+Pour le détail des versions antérieures (marqueurs GIF en Arcade, reconnexion WiFi, IP dans le menu OSD...), consultez l'[Historique des modifications](#-historique-détaillé-des-modifications-v300--v318).
 
 ---
 
@@ -216,30 +217,43 @@ Application web moderne pour contrôler le panneau depuis n'importe quel apparei
 | **IP du panneau** | Vous la saisissez (⚙) | Automatique |
 | **Paramètres enregistrés** | Indépendants | Indépendants (chaque adresse enregistre les siens) |
 
+https://github.com/user-attachments/assets/f5231448-7862-4476-901e-ac25ac7f4248
+
+L'interface est divisée en **6 sections** :
+
+**1️⃣ Page d'accueil (Home)**
+- **☀️ Contrôle de la luminosité :** curseur 0–100 % avec application instantanée, sans redémarrage.
+- **🎛️ Sélecteur de mode :** GIF, Horloge ou Texte en temps réel.
+  - **Mode GIF :** playlist active + bouton de lecture aléatoire.
+  - **Mode Horloge :** sélecteur *Horloge Lite / Dynamique*. Lite : styles, couleurs (palette + RVB libre), arrière-plan et position. Dynamique : grille de thèmes avec miniatures, filtres Films, Anime, 8/16 bits et modes Fixe, Aléatoire, Rotation. En mode Aléatoire et Rotation, chaque cadran se coche ou se décoche d'un simple toucher pour choisir ceux qui participent. *(nouveau dans la v3.1.8)*
+  - **Mode Texte :** aperçu en direct de la matrice pendant la saisie, avec couleur, police, vitesse et **effet d'entrée**.
+- **🔌 État de la connexion :** indicateur visuel (vert/rouge) du Wi-Fi.
+
 **2️⃣ Minuteur ⏰**
-- Activation/désactivation via une bascule.
-- Heure d'allumage et d'extinction (format 24h).
-- Bouton d'allumage/extinction manuel immédiat (override).
+- Activer/désactiver via un interrupteur.
+- Heure d'allumage et d'extinction (format 24 h).
+- Bouton d'allumage/extinction manuel immédiat (forçage / override).
 - État actuel : allumé (✓ vert) ou en veille (● gris).
 
 **3️⃣ Mode texte**
-- Aperçu en temps réel de la matrice 26×7 au fur et à mesure de la frappe.
+- Aperçu de la matrice 26×7 en temps réel pendant la saisie.
 - Sélecteur de couleur : palette de 9 couleurs + sélecteur hexadécimal personnalisé.
-- **Sélecteur de police :** `Bold`, `SemiBold`, `Regular`, `Light` — *(nouveau en v3.1.2)*.
-- Contrôle de vitesse : curseur de 5 à 200 ms/pas avec aperçu en direct.
-- Boutons "▶ Envoyer" et "■ Stop".
+- **Sélecteur de police :** `Bold`, `SemiBold`, `Regular`, `Light` — *(nouveau dans la v3.1.2)*.
+- Contrôle de la vitesse : curseur 5–200 ms/pas avec aperçu en direct.
+- **Effet d'entrée :** Défilement, Montée, Lettre par lettre, Fondu ou Pluie, avec une **pause** de 1 à 15 s entre l'entrée et la sortie. Pour les textes longs, le contenu est découpé par mots en pages. L'aperçu continue d'afficher le défilement. *(nouveau dans la v3.1.8)*.
+- Boutons « ▶ Envoyer » et « ■ Stop ».
 
 **4️⃣ Mise à jour 🔄**
-- **OTA du firmware :** vérifie GitHub et met à jour automatiquement si une nouvelle version existe.
-- **Notification de nouvelle version :** un point ambre sur l'icône 🔄 indique qu'une nouvelle version est disponible ; l'ouverture de la fenêtre affiche le numéro de version et ses nouveautés. *(nouveau en v3.1.5)*
+- **OTA du firmware :** vérifie GitHub et met à jour automatiquement si une nouvelle version est disponible.
+- **Alerte de nouvelle version :** un point ambre sur l'icône 🔄 indique qu'une nouvelle version est disponible ; l'ouverture de la fenêtre modale affiche la version et ses nouveautés. *(nouveau dans la v3.1.5)*
 - **Téléchargement des langues :** récupère les fichiers `.json` depuis GitHub vers `/idiomas` sur la carte SD.
-- **Interface web (uniquement lorsque vous ouvrez la PWA depuis la carte SD) :** bouton **METTRE À JOUR L'INTERFACE** ; télécharge `index.htm.gz` depuis GitHub vers `/web` sur la carte SD. Un point ambre sur 🔄 avertit lorsqu'une nouvelle interface est disponible. *(nouveau dans la v3.1.7)*
+- **Interface web (uniquement lorsque vous ouvrez la PWA depuis la carte SD) :** bouton **METTRE À JOUR L'INTERFACE** ; télécharge `index.htm.gz` depuis GitHub vers `/web` sur la carte SD. Un point ambre sur 🔄 signale l'arrivée d'une nouvelle interface. *(nouveau dans la v3.1.7)*
 
 **5️⃣ Paramètres 🛠**
 
-Édition à distance du fichier `config.ini`, organisée en 7 sections : WiFi (SSID, mot de passe, afficher IP au démarrage, fuseau horaire), Matériel (nombre de panneaux, ordre des couleurs RGB/RBG/GBR, luminosité, vitesse I2S, rafraîchissement, buffering, anti-ghosting), Arcade (Batocera, Recalbox, ReplayOS ou aucun), Texte défilant, Horloge (active, transition avec particules, intervalle, durée, style, couleur), Météo (activer, ville, clé API, intervalle, texte au-dessus de l'horloge) et Langue (ES, EN, FR...).
+Édition à distance de `config.ini`, organisée en 7 sections : Wi-Fi (SSID, mot de passe, afficher l'IP au démarrage, fuseau horaire), Matériel (nombre de panneaux, ordre des couleurs RVB/RBG/GBR, luminosité, vitesse I2S, taux de rafraîchissement, mise en mémoire tampon, anti-rémanence), Arcade (Batocera, Recalbox, ReplayOS ou aucun), Texte défilant, Horloge (actif, transition par particules, intervalle, durée, style, couleur), Météo (activer, ville, clé API, intervalle, texte sur l'horloge) et Langue (ES, EN, FR...).
 
-Redémarrage automatique après sauvegarde, uniquement si la modification le requiert.
+Redémarrage automatique après enregistrement, uniquement si la modification l'exige.
 
 **6️⃣ À propos ℹ️** *(nouveau en v3.1.5)*
 
@@ -322,6 +336,7 @@ Chaque thème est une petite scène animée avec l'heure intégrée. Il se séle
 | ![Mario](../docs/img/relojes/Mario.gif)<br>**Mario** | ![Luigi](../docs/img/relojes/Luigi.gif)<br>**Luigi** | ![Peach](../docs/img/relojes/Peach.gif)<br>**Peach** |
 | ![Space Invaders](../docs/img/relojes/SpaceInvaders.gif)<br>**Space Invaders** | ![Pac-Man](../docs/img/relojes/Pacman.gif)<br>**Pac-Man** | ![Tetris](../docs/img/relojes/Tetris.gif)<br>**Tetris** |
 | ![Zelda](../docs/img/relojes/Zelda.gif)<br>**Zelda** | ![Donkey Kong](../docs/img/relojes/DonkeyKong.gif)<br>**Donkey Kong** | ![Bubble Booble](../docs/img/relojes/BubbleBooble.gif)<br>**Bubble Booble** |
+| ![Duck Hunt](../docs/img/relojes/DuckHunt.gif)<br>**Duck Hunt** |
 
 </details>
 
@@ -356,7 +371,9 @@ Chaque thème est une petite scène animée avec l'heure intégrée. Il se séle
 
 </details>
 
-**Modes de sélection :** Thème fixe, **Aléatoire** (un différent à chaque fois) ou **Rotation** (défilement dans l'ordre).
+**Modes de sélection :** Thème fixe, **Aléatoire** (un thème différent à chaque fois) ou **Rotation** (défilement dans l'ordre).
+
+**Choisir les cadrans participants** *(nouveau dans la v3.1.8)* : Dans les modes Aléatoire et Rotation, la PWA affiche tous les cadrans avec un compteur de cadrans actifs (par exemple, `17 / 28 actifs`). Touchez un cadran pour le cocher ou le décocher ; les cadrans décochés apparaissent grisés/atténués. Les filtres 8/16 bits, Anime et Films permettent de les localiser. Au moins un cadran reste toujours sélectionné. La sélection est enregistrée dans `DYN_MASK` et n'affecte pas le mode Fixe.
 
 - **Météo :** avec une clé API gratuite d'OpenWeatherMap, affiche la température et l'icône météo au-dessus de l'horloge, accompagnées d'un message personnalisable (`WEATHER_MSG`). Voir [comment obtenir votre clé API](#5--comment-obtenir-votre-clé-api-météo).
 
@@ -505,7 +522,7 @@ Le fichier `config.ini` se trouve dans le dossier [Contenido SD](https://github.
 
 ```ini
 # ============================================================
-# 🕹️ RETRO PIXEL LED LITE v3.1.7 - FICHIER DE CONFIGURATION
+# 🕹️ RETRO PIXEL LED LITE v3.1.8 - FICHIER DE CONFIGURATION
 # ============================================================
 # Note: Ne laissez pas d'espaces autour du symbole '='.
 # Exemple correct: BRIGHTNESS=40
@@ -556,12 +573,14 @@ RANDOM_MODE=1
 AUTO_CLOCK_INT=6
 # Durée: Nombre de secondes d'affichage de l'horloge
 CLOCK_DURATION=30
-# Horloge dynamique : 0=OFF (horloge Lite), 1..N=numéro du thème de 1 à 27 (1=Mario)
+# Horloge dynamique : 0=OFF (horloge Lite), 1..N=numéro du thème de 1 à 28 (1=Mario)
 DYN_CLOCK=23
 # Mode de l'horloge dynamique : 0=Fixe (toujours le thème de DYN_CLOCK), 1=Aléatoire, 2=Rotation
 DYN_MODE=1
 # Minutes entre les changements de thèmes en mode Rotation (DYN_MODE=2) : 1-240
 DYN_ROT=5
+# Thèmes participant aux modes Aléatoire et Rotation : masque de bits (bit 0 = Mario). 0 = tous
+DYN_MASK=0
 # Styles : 0=Solid, 1=Aurora, 2=Rainbow, 3=Gradient, 4=Feu (Fuego), 5=Glitch
 CLOCK_STYLE=2
 # Nom de l'arrière-plan à appliquer à l'horloge, par exemple Mario.bmp
@@ -721,10 +740,14 @@ Détails techniques sur le fonctionnement interne du système :
 
 ---
 
-## 📜 Historique détaillé des modifications (v3.0.0 → v3.1.7)
+## 📜 Historique détaillé des modifications (v3.0.0 → v3.1.8)
 
 | Fonctionnalité | Détail technique | Bénéfice |
 | :--- | :--- | :--- |
+| **💬 Effets d'entrée du texte** | `POST /texto` accepte `effect` (`scroll`, `rise`, `letters`, `fade`, `rain`) et `pause` (500–30000 ms). Chaque image de l'animation redessine l'écran complet (fonctionne avec et sans `DOUBLE_BUFF`), et rien n'est redessiné pendant la pause. Sans `effect`, le défilement est conservé. | **Messages plus percutants**, sans rien modifier dans Home Assistant ni dans les intégrations existantes. |
+| **📄 Texte long paginé** | Si le texte ne tient pas, il est découpé par mots en pages (jusqu'à 24, de 32 lettres maximum chacune), et chacune effectue entrée, pause et sortie. Un mot plus large que le panneau, ou plus de 24 pages, revient au défilement. | **Les effets fonctionnent aussi pour les phrases longues.** |
+| **✅ Sélection des cadrans (Aléatoire/Rotation)** | Masque de bits `dynMask` : `DYN_MASK` dans `config.ini`, `dynMask` dans `GET /status` et `POST /control`, et inclus dans la sauvegarde et la restauration des paramètres. Masque vide = tous ; la PWA empêche de décocher le dernier. | **Aléatoire et Rotation uniquement avec vos cadrans préférés.** |
+| **🦆 Horloge dynamique Duck Hunt** | Nouveau cadran 8 bits à la fin de `RD_CARAS` (28 thèmes), sans modifier les index enregistrés des précédents. | **Plus de variété** dans les horloges dynamiques. |
 | **🍎 PWA depuis la SD (iOS/Mac)** | Le panneau sert `/web/index.htm.gz` depuis la carte SD en HTTP avec `serveStatic` (gzip, `Cache-Control: no-cache`), enregistré en dernier pour ne pas masquer les routes de l'API. La PWA détecte si elle est servie par le panneau (`EN_PANEL`) et utilise des chemins relatifs ainsi que la propre IP du panneau, sans contenu mixte. Même `index.htm` que sur GitHub Pages. | **La PWA fonctionne sur iPhone, iPad et Mac**, sans HTTPS sur l'ESP32. |
 | **🌐 Mise à jour de l'interface** | `POST /web/actualizar` active un drapeau dans `Preferences` et redémarre ; dans `setup()` (Wi-Fi actif et sans panneau, avec la RAM libre), il télécharge `index.htm.gz` depuis GitHub vers `.tmp`, le valide (taille, `Content-Length` et en-tête gzip `1F 8B`), conserve l'ancienne version en `.bak` et la restaure en cas d'échec. `GET /web/estado` informe du résultat. | **Mettre à jour l'interface sans retirer la carte SD**, avec l'ancienne version en sauvegarde. |
 | **🛟 Page de récupération** | Si `/web/index.htm.gz` n'existe pas, `GET /` renvoie une page minimale avec un bouton pour la télécharger. | **Vous ne perdez jamais l'accès** à l'interface. |
