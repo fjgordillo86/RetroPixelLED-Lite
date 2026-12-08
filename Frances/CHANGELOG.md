@@ -1,5 +1,27 @@
 ## 📝 Changelog (Registre des modifications)
 
+### [v3.1.8] - 2026-12-08
+**Retro Pixel LED Lite : « Effets »**
+
+#### ✨ Ajouté
+- **Effets d'entrée pour le texte :** En plus du défilement, le message peut désormais apparaître avec **Montée**, **Lettre par lettre**, **Fondu** ou **Pluie de lettres**. Il reste fixe quelques secondes (pause de 1 à 15 s) et tourne en boucle jusqu'à l'arrivée d'un nouveau texte ou un appui sur Stop. Configurable depuis la PWA dans `Accueil → Texte`.
+- **Textes longs avec effets :** Si le texte dépasse la largeur du panneau, il est découpé par mots en plusieurs pages, et chaque page effectue son entrée, sa pause et sa sortie avec l'effet choisi. Si un seul mot est plus large que le panneau (ou si le texte dépasse 24 pages), le défilement classique est utilisé.
+- **Sélection des horloges dynamiques :** Dans les modes **Aléatoire** et **Rotation**, cochez ou décochez chaque cadran d'un simple toucher (la PWA affiche un compteur de cadrans actifs et empêche de décocher le dernier). Le panneau n'utilise que les cadrans sélectionnés.
+- **Nouvelle horloge dynamique : Duck Hunt (8 bits).** Désormais **28 thèmes** disponibles.
+
+#### ⚙️ Améliorations / Changements internes
+- **`POST /texto` :** Prend en charge les champs optionnels `effect` (`scroll`, `rise`, `letters`, `fade`, `rain`) et `pause` (500–30000 ms). Sans ces paramètres, le défilement classique est conservé, garantissant la compatibilité avec Home Assistant et les versions précédentes de la PWA.
+- **Animation sans scintillement supplémentaire :** Chaque image redessine l'écran complet (fonctionne avec et sans `DOUBLE_BUFF`), et aucun rafraîchissement n'a lieu pendant la pause.
+- **Sélection des cadrans :** Masque de bits `dynMask`, enregistré sous `DYN_MASK` dans `config.ini`, exposé dans `GET /status` et `POST /control`, et inclus dans la sauvegarde et la restauration des paramètres. Masque vide ou absent = tous les cadrans actifs.
+- **Duck Hunt** est ajouté à la fin de `RD_CARAS`, conservant ainsi inchangés les index enregistrés des cadrans précédents.
+- **PWA 2.0.2.**
+
+#### ⚠️ Note de mise à jour
+- **Depuis la v3.1.4 ou supérieure**, vous pouvez passer à la v3.1.8 par OTA.
+- Pour profiter des effets et de la sélection des cadrans avec la PWA hébergée sur la carte SD, appuyez sur **METTRE À JOUR L'INTERFACE** dans 🔄 afin de recevoir la nouvelle interface.
+- Si votre fichier `config.ini` ne contient pas `DYN_MASK`, tous les cadrans participent aux modes Aléatoire et Rotation, comme auparavant.
+---
+
 - ### [v3.1.7] - 2026-11-14
 **Retro Pixel LED Lite: "iOS"**
 
