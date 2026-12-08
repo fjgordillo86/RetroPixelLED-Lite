@@ -14,7 +14,7 @@
 * **Animación sin parpadeo extra:** cada fotograma repinta la pantalla completa, válido con y sin `DOUBLE_BUFF`, y durante la pausa no se repinta nada.
 * **Selección de caras:** máscara de bits `dynMask`, guardada como `DYN_MASK` en `config.ini`, expuesta en `GET /status` y `POST /control`, e incluida en la copia y restauración de ajustes. Máscara vacía o ausente = todas las caras.
 * **Duck Hunt** se añade al final de `RD_CARAS`, así que los índices guardados de las caras anteriores no cambian.
-* **PWA 2.0.5.**
+* **PWA 2.0.2.**
 
 #### ⚠️ Nota de actualización
 * **Desde la v3.1.4 o superior** puedes pasar a la v3.1.8 por OTA.
