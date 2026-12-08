@@ -399,6 +399,7 @@
   .dynName{font-size:12px; padding:8px 10px 2px;}
   .dynSub{font-size:10px; color:var(--text-dim); padding:0 10px 8px;}
   .dynCard.active .dynName{color:var(--amber);}
+  .dynCard.dynOff{opacity:.38;}
   
 </style>
 </head>
@@ -537,6 +538,22 @@
         <button class="pill" data-font="regular">Regular</button>
         <button class="pill" data-font="light">Light</button>
       </div>
+    </section>
+	
+	<section>
+      <div class="label-row"><span class="l">Efecto de entrada</span></div>
+      <div class="pillRow" id="fxPills">
+        <button class="pill active" data-fx="scroll">Deslizar</button>
+        <button class="pill" data-fx="rise">Subir</button>
+        <button class="pill" data-fx="letters">Letra a letra</button>
+        <button class="pill" data-fx="fade">Fundido</button>
+        <button class="pill" data-fx="rain">Lluvia</button>
+      </div>
+    </section>
+
+    <section id="pauseSection" style="display:none;">
+      <div class="label-row"><span class="l">Pausa</span><span class="v" id="pauseVal">3 s</span></div>
+      <input type="range" id="pause" min="1" max="15" step="1" value="3">
     </section>
 
     <div class="btnrow">
@@ -718,8 +735,8 @@
 /* ---- Servida desde el propio panel (http://retropixel.local) o desde GitHub Pages ---- */
 const EN_PANEL        = location.protocol === 'http:' && !/\.github\.io$/i.test(location.hostname);
 const PWA_PAGES       = 'https://fjgordillo86.github.io/RetroPixelLED-Lite/';
-const PWA_WEB_NUM     = 201;        // version de ESTA interfaz: subirla en cada release (igual que "web" en docs/version.json)
-const PWA_VERSION_TXT = '2.0.1';  // igual que PWA_VERSION de sw.js (solo se muestra en "Acerca de")
+const PWA_WEB_NUM     = 202;        // version de ESTA interfaz: subirla en cada release (igual que "web" en docs/version.json)
+const PWA_VERSION_TXT = '2.0.2';  // igual que PWA_VERSION de sw.js (solo se muestra en "Acerca de")
 function apiBase(ip){ return EN_PANEL ? '' : 'http://' + ip; }   // desde el panel: misma URL, sin IP
 const VERSION_URL = EN_PANEL ? PWA_PAGES + 'version.json' : '../version.json';
 const VERSION_TTL = 6 * 3600 * 1000;      // como mucho una consulta cada 6 h (salvo al abrir el modal 🔄)
@@ -1061,6 +1078,28 @@ if (fontPillsEl) {
   });
 }
 
+/* ---------- Efecto de entrada ---------- */
+let currentFx = 'scroll';
+let currentPause = 3000;
+const fxPillsEl      = document.getElementById('fxPills');
+const pauseEl        = document.getElementById('pause');
+const pauseValEl     = document.getElementById('pauseVal');
+const pauseSectionEl = document.getElementById('pauseSection');
+
+fxPillsEl.querySelectorAll('.pill').forEach(p => {
+  p.addEventListener('click', () => {
+    fxPillsEl.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    currentFx = p.dataset.fx;   // scroll | rise | letters | fade | rain
+    pauseSectionEl.style.display = (currentFx === 'scroll') ? 'none' : '';
+  });
+});
+
+pauseEl.addEventListener('input', () => {
+  currentPause = parseInt(pauseEl.value, 10) * 1000;
+  pauseValEl.textContent = pauseEl.value + ' s';
+});
+
 /* ---------- Conexión (IP guardada localmente) ---------- */
 const ipEl = document.getElementById('ip');
 const gearBtn = document.getElementById('gearBtn');
@@ -1375,6 +1414,7 @@ const DYN_INFO = {
   zelda:       { era: 8,  juego: 'Zelda' },
   donkey:      { era: 8,  juego: 'Donkey Kong' },
   bubble:      { era: 8,  juego: 'Bubble Booble' },
+  duckhunt:    { era: 8,  juego: 'Duck Hunt' },
   sonic:       { era: 16, juego: 'Sonic' },
   megamanx:    { era: 16, juego: 'Mega Man X' },
   bomberman:   { era: 16, juego: 'Bomberman' },
@@ -1403,7 +1443,7 @@ function dynLeerUltima(){ try { return parseInt(localStorage.getItem('dynUltimaC
 function dynGuardarUltima(v){ try { localStorage.setItem('dynUltimaCara', String(v)); } catch (e) {} }
 
 let dynNombres = [];                               // lista que devuelve /dynfaces
-let dynSt = { clock: 0, mode: 0, rot: 15, modos: false };
+let dynSt = { clock: 0, mode: 0, rot: 15, modos: false, sel: false, mask: 0 };
 let dynFiltro = '0';                                 // 0 todas, 8, 16
 let dynUltima = dynLeerUltima();
 
@@ -1429,17 +1469,17 @@ function dynSeccionesLite(){
       <section id="dynModeSection">
         <div class="label-row"><span class="l">Modo</span></div>
         <div class="pillRow" id="dynModeRow">
-          <button class="pill" data-mode="0">Fija</button>
-          <button class="pill" data-mode="1">Aleatoria</button>
+          <button class="pill" data-mode="0">Fijo</button>
+          <button class="pill" data-mode="1">Aleatorio</button>
           <button class="pill" data-mode="2">Rotar</button>
         </div>
         <div class="pillRow dynRotRow" id="dynRotRow" style="display:none;"></div>
         <div class="dynHint" id="dynHint"></div>
       </section>
       <section id="dynGridSection">
-        <div class="label-row"><span class="l">Caras</span><span class="v" id="dynCountLbl"></span></div>
+        <div class="label-row"><span class="l">Temas</span><span class="v" id="dynCountLbl"></span></div>
         <div class="pillRow" id="dynFilterRow">
-          <button class="pill" data-era="0">Todas</button>
+          <button class="pill" data-era="0">Todos</button>
           <button class="pill" data-era="8">8 bits</button>
           <button class="pill" data-era="16">16 bits</button>
           <button class="pill" data-era="anime">Anime</button>
@@ -1473,6 +1513,7 @@ function dynSeccionesLite(){
   document.getElementById('dynGrid').addEventListener('click', async (e) => {
     const c = e.target.closest('.dynCard'); if (!c) return;
     const v = parseInt(c.dataset.cara, 10);
+    if (dynSeleccionActiva()){ dynAlternar(v); return; }
     if (await enviarControl({ dynClock: v }) !== false){
       dynSt.clock = v; dynUltima = v; dynGuardarUltima(v);
       dynRenderGrid(); avisoRelojPendiente();
@@ -1480,14 +1521,28 @@ function dynSeccionesLite(){
   });
 })();
 
+const dynSeleccionActiva = () => dynSt.sel && dynSt.modos && dynSt.mode !== 0;
+const dynVisibles = () => dynNombres
+  .map((n, i) => ({ n, i, info: DYN_INFO[dynSlug(n)] || {} }))
+  .filter(x => dynFiltro === '0' || String(x.info.era) === dynFiltro);
+
+async function dynEnviarMascara(m){
+  m = m >>> 0;
+  if (m === 0) return;                                   // siempre al menos una cara
+  const todas = Math.pow(2, dynNombres.length) - 1;
+  const envio = (m === todas) ? 0xFFFFFFFF : m;        // "todas" = todo a 1: las caras nuevas entran solas
+  if (await enviarControl({ dynMask: envio }) !== false){ dynSt.mask = m; dynRenderGrid(); }
+}
+function dynAlternar(v){ dynEnviarMascara((dynSt.mask ^ (1 << (v - 1))) >>> 0); }
+
 function dynRenderGrid(){
-  const items = dynNombres
-    .map((n, i) => ({ n, i, info: DYN_INFO[dynSlug(n)] || {} }))
-    .filter(x => dynFiltro === '0' || String(x.info.era) === dynFiltro);
-  document.getElementById('dynCountLbl').textContent = items.length + ' / ' + dynNombres.length;
+  const items = dynVisibles();
+  const sel = dynSeleccionActiva();
+  const nAct = dynNombres.filter((_, i) => dynSt.mask & (1 << i)).length;
+  document.getElementById('dynCountLbl').textContent = sel ? nAct + ' / ' + dynNombres.length + ' activos' : items.length + ' / ' + dynNombres.length;
   document.querySelectorAll('#dynFilterRow .pill').forEach(p => p.classList.toggle('active', p.dataset.era === dynFiltro));
   document.getElementById('dynGrid').innerHTML = items.map(x => `
-    <button class="dynCard ${dynSt.clock === x.i + 1 ? 'active' : ''}" data-cara="${x.i + 1}">
+    <button class="dynCard ${sel ? ((dynSt.mask & (1 << x.i)) ? 'active' : 'dynOff') : (dynSt.clock === x.i + 1 ? 'active' : '')}" data-cara="${x.i + 1}">
       <div class="dynThumb"><img src="${EN_PANEL ? PWA_PAGES + 'control/' : ''}dyn/${dynSlug(x.n)}.png" alt="" loading="lazy" onerror="this.style.display='none'"></div>
       <div class="dynName">${dynEsc(x.n)}</div>
       ${DYN_MOSTRAR_JUEGO && x.info.juego ? `<div class="dynSub">estilo ${dynEsc(x.info.juego)}</div>` : '<div class="dynSub">&nbsp;</div>'}
@@ -1508,10 +1563,10 @@ function dynRender(){
   rotRow.innerHTML = DYN_ROT_OPCIONES.map(([m, t]) => `<button class="pill ${m === dynSt.rot ? 'active' : ''}" data-rot="${m}">${t}</button>`).join('');
   const rotTxt = (DYN_ROT_OPCIONES.find(o => o[0] === dynSt.rot) || [0, dynSt.rot + ' min'])[1];
   document.getElementById('dynHint').textContent =
-      dynSt.mode === 1 ? 'Cada vez que aparezca el reloj, el panel elegirá una cara distinta.'
-    : dynSt.mode === 2 ? `El panel cambiará de cara cada ${rotTxt}, recorriendo todas.`
+      dynSt.mode === 1 ? (dynSt.sel ? 'Cada vez que aparezca el reloj, el panel elegirá un tema distinto entre los marcados. Toca una tema para marcarlo o desmarcarlo.' : 'Cada vez que aparezca el reloj, el panel elegirá un tema distinto.')
+    : dynSt.mode === 2 ? `El panel cambiará de tema cada ${rotTxt}, recorriendo ${dynSt.sel ? 'los marcados. Toca un tema para marcarlo o desmarcarlo' : 'todos'}.`
     : '';
-  document.getElementById('dynGridSection').style.display = (!dynSt.modos || dynSt.mode === 0) ? '' : 'none';
+  document.getElementById('dynGridSection').style.display = (!dynSt.modos || dynSt.mode === 0 || dynSt.sel) ? '' : 'none';
   dynRenderGrid();
 }
 
@@ -1540,6 +1595,9 @@ async function aplicarEstadoDinamico(st){
   dynSt.modos = ('dynMode' in st);
   dynSt.mode  = dynSt.modos ? (st.dynMode | 0) : 0;
   dynSt.rot   = (st.dynRot | 0) || 15;
+  dynSt.sel   = ('dynMask' in st);
+  const todas = Math.pow(2, st.dynCount) - 1;
+  dynSt.mask  = dynSt.sel ? (((st.dynMask >>> 0) & todas) || todas) : 0;
   if (dynSt.clock > 0){ dynUltima = dynSt.clock; dynGuardarUltima(dynSt.clock); }
   if (dynNombres.length !== st.dynCount) await cargarCarasDinamicas();
   dynRender();
@@ -1938,7 +1996,7 @@ async function enviarTexto(){
     const res = await fetch(`${apiBase(ip)}/texto`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: currentText, color: currentColor, speed: currentSpeed, font: currentFont }),
+      body: JSON.stringify({ text: currentText, color: currentColor, speed: currentSpeed, font: currentFont, effect: currentFx, pause: currentPause }),
       signal: AbortSignal.timeout(4000)
     });
     if (res.ok){ setStatus('Enviado ✓', 'ok'); }
