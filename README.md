@@ -1,7 +1,7 @@
 # ✨ Retro Pixel LED Lite
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versión-3.1.7-blue">
+  <img alt="Versión" src="https://img.shields.io/badge/versión-3.1.8-blue">
   <img alt="Plataforma" src="https://img.shields.io/badge/plataforma-ESP32-informational">
   <img alt="Licencia" src="https://img.shields.io/badge/licencia-MIT-green">
   <img alt="Estado" src="https://img.shields.io/badge/estado-activo-success">
@@ -45,7 +45,7 @@ Y el reloj tiene vida propia: **relojes dinámicos** animados con personajes y e
 
 ## 📑 Índice
 
-1. [🆕 Novedades de la versión actual](#-novedades-de-la-versión-v317-lite)
+1. [🆕 Novedades de la versión actual](#-novedades-de-la-versión-v318-lite)
 2. [🚀 Guía rápida](#-guía-rápida-primeros-pasos)
 3. [🎛️ Funciones principales](#️-funciones-principales)
    - [🖥️ Menú OSD](#️-menú-osd-navegación-inteligente)
@@ -69,7 +69,7 @@ Y el reloj tiene vida propia: **relojes dinámicos** animados con personajes y e
 6. [🕹️ Integración con Arcade](#️-integración-con-arcade-batocera-recalbox-retrobat-o-replayos)
 7. [🏠 Integración con Home Assistant](#-integración-con-home-assistant-guía-completa)
 8. [🧠 Arquitectura interna / Core Lite](#-arquitectura-interna--core-lite)
-9. [📜 Historial de cambios detallado](#-historial-de-cambios-detallado-v300--v317)
+9. [📜 Historial de cambios detallado](#-historial-de-cambios-detallado-v300--v318)
 10. [🛒 Lista de materiales](#-lista-de-materiales)
 11. [🔌 Conexiones (Pinout)](#-conexiones)
 12. [🛠️ Roadmap](#️-roadmap)
@@ -77,16 +77,17 @@ Y el reloj tiene vida propia: **relojes dinámicos** animados con personajes y e
 
 ---
 
-## 🆕 Novedades de la versión v3.1.7 Lite
+## 🆕 Novedades de la versión v3.1.8 Lite
 
-- **🍎 PWA en iPhone, iPad y Mac:** Safari bloquea las llamadas `http://` desde una página `https://`, así que la PWA de GitHub Pages no podía hablar con el panel. Ahora el panel sirve la PWA desde su tarjeta SD en `http://retropixel.local/` (o su IP) y funciona en cualquier dispositivo. [Ver cómo usarla](#️-instalación-y-configuración-de-la-pwa).
-- **🌐 Actualización de la interfaz desde la PWA:** botón **ACTUALIZAR INTERFAZ** en 🔄. El panel reinicia, descarga la última interfaz desde GitHub a `/web` en la SD y la página se recarga sola. Si falla, conserva la versión anterior.
-- **🛟 Página de recuperación:** si la SD no tiene la interfaz, `http://IP/` muestra una página mínima con un botón para descargarla.
-- **↔️ Las dos formas siguen disponibles:** la versión de GitHub Pages (Android y PC, instalable y offline) y la de la SD (cualquier dispositivo).
+- **💬 Efectos de entrada para el texto:** además de deslizar, el mensaje puede entrar con **Subir**, **Letra a letra**, **Fundido** o **Lluvia de letras**. Se queda fijo unos segundos (pausa de 1 a 15 s) y se repite hasta que envíes otro texto o pulses Stop. Se elige desde la PWA, en `Home → Texto`.
+- **📄 Textos largos con efectos:** si el texto no cabe en el panel, se reparte por palabras en páginas y cada página hace su entrada, pausa y salida con el efecto elegido. Si una palabra sola es más ancha que el panel (o el texto supera las 24 páginas), se usa el deslizamiento de siempre.
+- **✅ Elige qué relojes dinámicos salen:** en los modos **Aleatoria** y **Rotar** marcas o desmarcas cada tema con un toque; el panel solo usa los marcados. La selección se guarda en `config.ini` (`DYN_MASK`). Con todos marcados, todo funciona como antes.
+- **🦆 Nuevo reloj dinámico: Duck Hunt (8 bits).** Ya son **28 temas**.
+- **🔁 Compatible hacia atrás:** un texto enviado sin efecto (Home Assistant, versiones anteriores de la PWA) sigue deslizando como siempre.
 
-> ⚠️ **Al actualizar desde versiones anteriores a la v3.1.4:** desde esa versión se usa el esquema de particiones *Minimal SPIFFS* (1,9 MB para la app con OTA) y el firmware ya no cabe en el espacio antiguo. No se puede instalar por OTA: reinstálalo desde el instalador web. Se borran los datos guardados en la memoria interna (playlist activa, ajustes del temporizador); la configuración y los GIFs de la SD se conservan. Si ya tienes la v3.1.4 o la v3.1.5... puedes pasar a la v3.1.7 por OTA.
+> ⚠️ **Al actualizar desde versiones anteriores a la v3.1.4:** desde esa versión se usa el esquema de particiones *Minimal SPIFFS* (1,9 MB para la app con OTA) y el firmware ya no cabe en el espacio antiguo. No se puede instalar por OTA: reinstálalo desde el instalador web. Se borran los datos guardados en la memoria interna (playlist activa, ajustes del temporizador); la configuración y los GIFs de la SD se conservan. Si ya tienes la v3.1.4 o la v3.1.5... puedes pasar a la v3.1.8 por OTA.
 
-Para el detalle de versiones anteriores (marquesinas GIF en Arcade, reconexión WiFi, IP en el menú OSD...) consulta el [Historial de cambios](#-historial-de-cambios-detallado-v300--v317).
+Para el detalle de versiones anteriores (marquesinas GIF en Arcade, reconexión WiFi, IP en el menú OSD...) consulta el [Historial de cambios](#-historial-de-cambios-detallado-v300--v318).
 
 ---
 
@@ -224,8 +225,8 @@ La interfaz se divide en **6 secciones**:
 - **☀️ Control de brillo:** slider 0-100% con aplicación instantánea, sin reinicio.
 - **🎛️ Selector de modo:** GIF, Reloj o Texto en tiempo real.
   - **Modo GIF:** playlist activa + toggle de reproducción aleatoria.
-  - **Modo Reloj:** selector *Reloj Lite / Dinámico*. Lite: estilos, colores (paleta + RGB libre), fondo y posición. Dinámico: cuadrícula de temas con miniatura, filtros Películas, Anime, 8/16 bits y modos Fijo, Aleatorio, Rotar.
-  - **Modo Texto:** vista previa en vivo de la matriz mientras escribes, con color, fuente y velocidad de scroll.
+  - **Modo Reloj:** selector *Reloj Lite / Dinámico*. Lite: estilos, colores (paleta + RGB libre), fondo y posición. Dinámico: cuadrícula de temas con miniatura, filtros Películas, Anime, 8/16 bits y modos Fijo, Aleatorio, Rotar. En Aleatorio y Rotar, cada cara se marca o desmarca con un toque para elegir cuáles participan. *(nuevo en v3.1.8)*
+  - **Modo Texto:** vista previa en vivo de la matriz mientras escribes, con color, fuente, velocidad y **efecto de entrada**.
 - **🔌 Estado de conexión:** indicador visual (verde/rojo) del WiFi.
 
 **2️⃣ Temporizador ⏰**
@@ -239,6 +240,7 @@ La interfaz se divide en **6 secciones**:
 - Selector de color: paleta de 9 colores + selector hex personalizado.
 - **Selector de fuente:** `Bold`, `SemiBold`, `Regular`, `Light` — *(nuevo en v3.1.2)*.
 - Control de velocidad: slider 5-200ms/paso con preview en vivo.
+- **Efecto de entrada:** Deslizar, Subir, Letra a letra, Fundido o Lluvia, con **pausa** de 1 a 15 s entre la entrada y la salida. Con textos largos se reparte en páginas por palabras. La vista previa sigue mostrando el deslizamiento. *(nuevo en v3.1.8)*.
 - Botones "▶ Enviar" y "■ Stop".
 
 **4️⃣ Actualización 🔄**
@@ -334,6 +336,7 @@ Cada tema es un pequeño escenario animado con la hora integrada. Se elige desde
 | ![Mario](docs/img/relojes/Mario.gif)<br>**Mario** | ![Luigi](docs/img/relojes/Luigi.gif)<br>**Luigi** | ![Peach](docs/img/relojes/Peach.gif)<br>**Peach** |
 | ![Space Invaders](docs/img/relojes/SpaceInvaders.gif)<br>**Space Invaders** | ![Pac-Man](docs/img/relojes/Pacman.gif)<br>**Pac-Man** | ![Tetris](docs/img/relojes/Tetris.gif)<br>**Tetris** |
 | ![Zelda](docs/img/relojes/Zelda.gif)<br>**Zelda** | ![Donkey Kong](docs/img/relojes/DonkeyKong.gif)<br>**Donkey Kong** | ![Bubble Booble](docs/img/relojes/BubbleBooble.gif)<br>**Bubble Booble** |
+| ![Duck Hunt](docs/img/relojes/DuckHunt.gif)<br>**Duck Hunt** |
 
 </details>
 
@@ -369,6 +372,8 @@ Cada tema es un pequeño escenario animado con la hora integrada. Se elige desde
 </details>
 
 **Modos de selección:** Tema fijo, **Aleatoria** (uno distinto cada vez) o **Rotar** (van pasando por orden).
+
+**Elegir qué caras participan** *(nuevo en v3.1.8)*: en Aleatoria y Rotar, la PWA muestra todas las caras con un contador de activas (por ejemplo, `17 / 28 activas`). Toca una cara para marcarla o desmarcarla; las desmarcadas salen atenuadas. Los filtros 8/16 bits, Anime y Películas sirven para localizarlas. Siempre queda al menos una marcada. La selección se guarda en `DYN_MASK` y no afecta al modo Fijo.
 
 - **Clima:** con una API key gratuita de OpenWeatherMap, muestra temperatura e icono del tiempo sobre el reloj, junto a un mensaje personalizable (`WEATHER_MSG`). Ver [cómo obtener tu API key](#5--cómo-obtener-tu-api-key-de-clima).
 
@@ -517,7 +522,7 @@ El archivo `config.ini` está en la carpeta [Contenido SD](https://github.com/fj
 
 ```ini
 # ============================================================
-# 🕹️ RETRO PIXEL LED LITE v3.1.7 - ARCHIVO DE CONFIGURACIÓN
+# 🕹️ RETRO PIXEL LED LITE v3.1.8 - ARCHIVO DE CONFIGURACIÓN
 # ============================================================
 # Nota: No dejes espacios alrededor del símbolo '='.
 # Ejemplo correcto: BRIGHTNESS=40
@@ -568,12 +573,14 @@ RANDOM_MODE=1
 AUTO_CLOCK_INT=6
 # Duracion: Cuantos segundos se muestra el reloj
 CLOCK_DURATION=30
-# Reloj dinamico: 0=OFF (reloj Lite), 1..N=numero del tema del 1 hasta 27 (1=Mario)
+# Reloj dinamico: 0=OFF (reloj Lite), 1..N=numero del tema del 1 hasta 28 (1=Mario)
 DYN_CLOCK=23
 # Modo del reloj dinamico: 0=Fija (siempre el tema de DYN_CLOCK), 1=Aleatoria, 2=Rotar
 DYN_MODE=1
 # Minutos entre cambios de temas en modo Rotar (DYN_MODE=2): 1-240
 DYN_ROT=5
+# Temas que participan en Aleatoria y Rotar: mascara de bits (bit 0 = Mario). 0 = todas"
+DYN_MASK=0
 # Estilos: 0=Solid, 1=Aurora, 2=Rainbow, 3=Gradient, 4= Fuego, 5=Glitch
 CLOCK_STYLE=2
 # Nombre del fondo que quieres aplicar al reloj ejemplo Mario.bmp
@@ -733,10 +740,14 @@ Detalles técnicos de cómo funciona el sistema por dentro:
 
 ---
 
-## 📜 Historial de cambios detallado (v3.0.0 → v3.1.7)
+## 📜 Historial de cambios detallado (v3.0.0 → v3.1.8)
 
 | Característica | Detalle técnico | Beneficio |
 | :--- | :--- | :--- |
+| **💬 Efectos de entrada del texto** | `POST /texto` admite `effect` (`scroll`, `rise`, `letters`, `fade`, `rain`) y `pause` (500–30000 ms). Cada fotograma de la animación repinta la pantalla completa (válido con y sin `DOUBLE_BUFF`) y durante la pausa no se repinta nada. Sin `effect` se mantiene el deslizamiento. | **Mensajes más vistosos**, sin cambiar nada en Home Assistant ni en integraciones existentes. |
+| **📄 Texto largo paginado** | Si el texto no cabe, se reparte por palabras en páginas (hasta 24, de 32 letras como máximo cada una) y cada una hace entrada, pausa y salida. Una palabra más ancha que el panel, o más de 24 páginas, vuelve al deslizamiento. | **Los efectos también sirven para frases largas.** |
+| **✅ Selección de caras (Aleatoria/Rotar)** | Máscara de bits `dynMask`: `DYN_MASK` en `config.ini`, `dynMask` en `GET /status` y `POST /control`, y dentro de la copia y restauración de ajustes. Máscara vacía = todas; la PWA no permite desmarcar la última. | **Aleatoria y Rotar solo con tus caras favoritas.** |
+| **🦆 Reloj dinámico Duck Hunt** | Nueva cara 8 bits al final de `RD_CARAS` (28 temas), sin alterar los índices guardados de las anteriores. | **Más variedad** en los relojes dinámicos. |
 | **🍎 PWA desde la SD (iOS/Mac)** | El panel sirve `/web/index.htm.gz` desde la SD por HTTP con `serveStatic` (gzip, `Cache-Control: no-cache`), registrado el último para no tapar las rutas de la API. La PWA detecta si la sirve el panel (`EN_PANEL`) y usa rutas relativas y la IP del propio panel, sin contenido mixto. Misma `index.htm` que en GitHub Pages. | **La PWA funciona en iPhone, iPad y Mac**, sin HTTPS en el ESP32. |
 | **🌐 Actualización de la interfaz** | `POST /web/actualizar` marca una bandera en `Preferences` y reinicia; en `setup()` (WiFi activo y sin panel, con la RAM libre) descarga `index.htm.gz` desde GitHub a `.tmp`, valida (tamaño, `Content-Length` y cabecera gzip `1F 8B`), conserva la anterior como `.bak` y la restaura si algo falla. `GET /web/estado` informa del resultado. | **Actualizar la interfaz sin sacar la SD**, con la anterior como respaldo. |
 | **🛟 Página de recuperación** | Si no existe `/web/index.htm.gz`, `GET /` devuelve una página mínima con un botón para descargarla. | **Nunca te quedas sin acceso** a la interfaz. |
