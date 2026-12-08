@@ -1,5 +1,28 @@
 ## 📝 Changelog
 
+### [v3.1.8] - 2026-12-08
+**Retro Pixel LED Lite: "Effects"**
+
+#### ✨ Added
+- **Text entrance effects:** In addition to scrolling, messages can now enter with **Rise**, **Letter by letter**, **Fade**, or **Letter rain**. The text stays static for a few seconds (1 to 15 s pause) and loops until a new message arrives or Stop is pressed. Selectable from the PWA under `Home → Text`.
+- **Long texts with effects:** If the text does not fit on the panel, it is split by words into pages, and each page performs its entrance, pause, and exit using the selected effect. If a single word is wider than the panel (or the text exceeds 24 pages), it falls back to standard scrolling.
+- **Choose which dynamic clocks appear:** In **Random** and **Rotate** modes, you can check or uncheck each watch face with a tap (the PWA displays an active face counter and prevents unchecking the last remaining one). The panel only uses the selected faces.
+- **New dynamic clock: Duck Hunt (8-bit).** Now featuring **28 themes**.
+
+#### ⚙️ Improvements / Internal Changes
+- **`POST /texto`:** Supports optional `effect` (`scroll`, `rise`, `letters`, `fade`, `rain`) and `pause` (500–30000 ms) fields. Without them, standard scrolling is preserved, ensuring Home Assistant and older PWA versions continue to work seamlessly.
+- **Flicker-free animation:** Each frame repaints the full screen—working both with and without `DOUBLE_BUFF`—and nothing is repainted during the pause.
+- **Face selection:** `dynMask` bitmask saved as `DYN_MASK` in `config.ini`, exposed in `GET /status` and `POST /control`, and included in settings backup and restore. Empty or missing mask = all faces enabled.
+- **Duck Hunt** is appended to the end of `RD_CARAS`, so saved indices for previous faces remain unchanged.
+- **PWA 2.0.5.**
+
+#### ⚠️ Upgrade Note
+- **From v3.1.4 or higher**, you can upgrade to v3.1.8 via OTA.
+- To use the new effects and face selection with the SD-hosted PWA, tap **UPDATE INTERFACE** under 🔄 to get the updated UI.
+- If your `config.ini` does not contain `DYN_MASK`, all faces are included in Random and Rotate modes, just as before.
+
+---
+
 - ### [v3.1.7] - 2026-11-14
 **Retro Pixel LED Lite: "iOS"**
 
