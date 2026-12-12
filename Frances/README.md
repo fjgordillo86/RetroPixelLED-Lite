@@ -907,15 +907,30 @@ Cette fonction active un serveur de fichiers sans fil afin de faciliter la maint
 
 ## ⚖️ Licence et remerciements
 
-Ce projet est publié sous **Licence MIT**.
+Ce projet est publié sous la **Licence MIT**.
 
-Remerciements particuliers aux développeurs des bibliothèques fondamentales :
+### 🙏 Remerciements
+
 - **Bitbank2** pour l'excellente bibliothèque `AnimatedGIF`.
-- **Mrfaptastic** pour le moteur DMA haute performance dédié aux matrices LED.
-- **La communauté Telegram DMDos**, où la découverte des capacités de DMDos m'a encouragé à développer **Retro Pixel LED**.
-- **RpiTe@m** pour le partage du pack gratuit de 600 GIFs et leur compilation de 11 000 GIFs disponible [ici](https://www.neo-arcadia.com/forum/viewtopic.php?t=67065).
-- **shan-aya** pour la traduction en français et son formidable logiciel de création de [GIFs](https://github.com/shan-aya/DMD_GIF_converter).
-- **joseAveleira** pour l'effet de particules sur l'horloge. [GitHub](https://github.com/joseAveleira/RelojPixel/tree/main)
+- **Mrfaptastic** pour le moteur DMA haute performance pour matrices.
+- **Communauté Telegram DMDos**, où voir ce dont DMDos était capable m'a encouragé à développer **Retro Pixel LED**.
+- **RpiTe@m** pour le partage du pack de 600 GIFs **gratuit** et de sa compilation de 11 000 GIFs, disponible [ici](https://www.neo-arcadia.com/forum/viewtopic.php?t=67065).
+- **shan-aya** pour la traduction en français et son excellent logiciel pour créer des [GIFs](https://github.com/shan-aya/DMD_GIF_converter).
+- **joseAveleira** pour l'effet de particules dans l'horloge. [GitHub](https://github.com/joseAveleira/RelojPixel/tree/main)
+
+### 📚 Bibliothèques utilisées
+
+| Bibliothèque | Auteur | Licence |
+|---|---|---|
+| [ESP32-HUB75-MatrixPanel-DMA](https://github.com/mrcodetastic/ESP32-HUB75-MatrixPanel-DMA) | mrcodetastic (Mrfaptastic) | MIT |
+| [AnimatedGIF](https://github.com/bitbank2/AnimatedGIF) | Larry Bank (Bitbank2) | Apache 2.0 |
+| [ArduinoJson](https://github.com/bblanchon/ArduinoJson) | Benoît Blanchon | MIT |
+| [Arduino-IRremote](https://github.com/Arduino-IRremote/Arduino-IRremote) | Armin Joachimsmeyer et contributeurs | MIT |
+| [ESP32FtpServer](https://github.com/Annabel369/ESP32FTPServer) | Amauri Bueno (Annabel369) | LGPL 3.0 |
+| [Adafruit GFX Library](https://github.com/adafruit/Adafruit-GFX-Library) | Adafruit | BSD |
+| [Arduino core for the ESP32](https://github.com/espressif/arduino-esp32) (WiFi, HTTPClient, WebServer, SD, Preferences, ESPmDNS, Update…) | Espressif Systems | LGPL 2.1 |
+
+Chaque bibliothèque conserve sa propre licence.
 
 ---
 
