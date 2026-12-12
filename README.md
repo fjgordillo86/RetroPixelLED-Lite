@@ -908,13 +908,28 @@ Esta función activa un servidor de archivos inalámbrico. Su objetivo es facili
 
 Este proyecto se publica bajo la **Licencia MIT**.
 
-Agradecimientos especiales a los desarrolladores de las librerías base:
+### 🙏 Agradecimientos
+
 - **Bitbank2** por la excelente librería `AnimatedGIF`.
 - **Mrfaptastic** por el motor DMA de alto rendimiento para matrices.
 - **Comunidad Telegram DMDos**, donde ver de lo que era capaz DMDos me animó a desarrollar **Retro Pixel LED**.
 - **RpiTe@m** por compartir el pack de 600 GIFs **gratis** y su recopilación de 11000 GIFs, disponible [aquí](https://www.neo-arcadia.com/forum/viewtopic.php?t=67065).
 - **shan-aya** por la traducción al francés y su magnífico software para crear [GIFs](https://github.com/shan-aya/DMD_GIF_converter).
 - **joseAveleira** por el efecto de partículas en el reloj. [GitHub](https://github.com/joseAveleira/RelojPixel/tree/main)
+
+### 📚 Librerías utilizadas
+
+| Librería | Autor | Licencia |
+|---|---|---|
+| [ESP32-HUB75-MatrixPanel-DMA](https://github.com/mrcodetastic/ESP32-HUB75-MatrixPanel-DMA) | mrcodetastic (Mrfaptastic) | MIT |
+| [AnimatedGIF](https://github.com/bitbank2/AnimatedGIF) | Larry Bank (Bitbank2) | Apache 2.0 |
+| [ArduinoJson](https://github.com/bblanchon/ArduinoJson) | Benoît Blanchon | MIT |
+| [Arduino-IRremote](https://github.com/Arduino-IRremote/Arduino-IRremote) | Armin Joachimsmeyer y colaboradores | MIT |
+| [ESP32FtpServer](https://github.com/Annabel369/ESP32FTPServer) | Amauri Bueno (Annabel369) | LGPL 3.0 |
+| [Adafruit GFX Library](https://github.com/adafruit/Adafruit-GFX-Library) | Adafruit | BSD |
+| [Arduino core for the ESP32](https://github.com/espressif/arduino-esp32) (WiFi, HTTPClient, WebServer, SD, Preferences, ESPmDNS, Update…) | Espressif Systems | LGPL 2.1 |
+
+Cada librería conserva su propia licencia.
 
 ---
 
