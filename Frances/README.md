@@ -1,7 +1,7 @@
 # ✨ Retro Pixel LED Lite
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-3.1.8-blue">
+  <img alt="Version" src="https://img.shields.io/badge/version-3.1.9-blue">
   <img alt="Plateforme" src="https://img.shields.io/badge/plateforme-ESP32-informational">
   <img alt="Licence" src="https://img.shields.io/badge/licence-MIT-green">
   <img alt="Statut" src="https://img.shields.io/badge/statut-actif-success">
@@ -45,7 +45,7 @@ Et l'horloge a sa propre vie : des **horloges dynamiques** animées avec des per
 
 ## 📑 Sommaire
 
-1. [🆕 Nouveautés de la version actuelle](#-nouveautés-de-la-version-v318-lite)
+1. [🆕 Nouveautés de la version actuelle](#-nouveautés-de-la-version-v319-lite)
 2. [🚀 Guide rapide](#-guide-rapide-premiers-pas)
 3. [🎛️ Fonctionnalités principales](#️-fonctionnalités-principales)
    - [🖥️ Menu OSD](#️-menu-osd-navigation-intelligente)
@@ -69,7 +69,7 @@ Et l'horloge a sa propre vie : des **horloges dynamiques** animées avec des per
 6. [🕹️ Intégration Arcade](#️-intégration-arcade-batocera-recalbox-retrobat-ou-replayos)
 7. [🏠 Intégration Home Assistant](#-intégration-home-assistant-guide-complet)
 8. [🧠 Architecture interne / Core Lite](#-architecture-interne--core-lite)
-9. [📜 Historique détaillé des modifications](#-historique-détaillé-des-modifications-v300--v318)
+9. [📜 Historique détaillé des modifications](#-historique-détaillé-des-modifications-v300--v319)
 10. [🛒 Liste du matériel](#-liste-du-matériel)
 11. [🔌 Connexions (Pinout)](#-connexions)
 12. [🛠️ Feuille de route (Roadmap)](#️-feuille-de-route-roadmap)
@@ -77,7 +77,16 @@ Et l'horloge a sa propre vie : des **horloges dynamiques** animées avec des per
 
 ---
 
-## 🆕 Nouveautés de la version v3.1.8 Lite
+## 🆕 Nouveautés de la version v3.1.9 Lite
+
+- **🧩 Réglages pour les panneaux problématiques (`CLKPHASE` et `DRIVER`) :** si votre panneau affiche une image vide, décalée, parasitée ou avec des rémanences, vous pouvez désormais essayer la phase de l'horloge et la puce driver (`SHIFTREG`, `FM6124`, `FM6126A`, `ICN2038S`, `MBI5124`, `SM5266P` ou `DP3246`) depuis `config.ini`, le menu OSD (Paramètres avancés) et la PWA (Matériel). Ils s'appliquent après un redémarrage. Par défaut, tout reste comme avant.
+- **🐢 Vitesse des GIFs (`GIF_DELAY_PCT`) :** délai entre les images en % : `100` = vitesse réelle du GIF et, plus la valeur est élevée, plus la lecture est lente (par défaut `150`). Se modifie depuis `config.ini` (25–400), le menu OSD (*Paramètres avancés → Délai GIF*) et la PWA (section *GIF*) ; il s'applique immédiatement, sans redémarrage.
+- **📂 Explorateur de fichiers de la carte SD dans la PWA :** bouton 📁 pour parcourir la carte, **télécharger**, **téléverser** (avec pourcentage de progression), **supprimer** et **créer des dossiers** par WiFi. Si vous téléversez un `config.ini`, l'ancien est conservé sous le nom `config.ini.bak` et le panneau redémarre pour appliquer le nouveau. Il est livré **désactivé** : activez-le avec `EXPLORADOR_ENABLE=1` ou dans *Paramètres → Fichiers*. *(À ne pas confondre avec « Explorateur SD » du menu OSD, qui lance le serveur FTP.)*
+- **💬 Texte entre les GIFs :** comme l'horloge, le texte peut s'afficher tous les *N* GIFs pendant quelques secondes (`AUTO_TEXT_INT` et `TEXT_DURATION`). Il utilise le dernier texte envoyé depuis la PWA, avec sa couleur, sa police, sa vitesse et son effet. Ce texte est **conservé dans la mémoire du panneau** et reste disponible après un redémarrage.
+- **🔧 Plateforme et bibliothèques mises à jour :** le firmware est désormais compilé avec les **dernières versions des bibliothèques** et la **plateforme ESP32 d'Arduino 3.3.13**.
+- **🖥️ Nouveau sous-menu OSD « Texte » :** regroupe toutes les options du texte : activation, tous les combien de GIFs, durée, couleur, vitesse, police, effet et pause.
+
+### 🔙 Nouveautés de la version v3.1.8
 
 - **💬 Effets d'entrée pour le texte :** En plus du défilement, le message peut désormais apparaître avec **Montée**, **Lettre par lettre**, **Fondu** ou **Pluie de lettres**. Il reste fixe quelques secondes (pause de 1 à 15 s) et se répète jusqu'à l'envoi d'un autre texte ou un appui sur Stop. Choix disponible depuis la PWA dans `Accueil → Texte`.
 - **📄 Textes longs avec effets :** Si le texte ne tient pas sur le panneau, il est découpé par mots en pages, et chaque page effectue son entrée, sa pause et sa sortie avec l'effet choisi. Si un seul mot est plus large que le panneau (ou si le texte dépasse 24 pages), le défilement classique est utilisé.
@@ -85,9 +94,9 @@ Et l'horloge a sa propre vie : des **horloges dynamiques** animées avec des per
 - **🦆 Nouvelle horloge dynamique : Duck Hunt (8 bits).** Désormais **28 thèmes** disponibles.
 - **🔁 Rétrocompatible :** Un texte envoyé sans effet (Home Assistant, anciennes versions de la PWA) continue de défiler comme d'habitude.
 
-> ⚠️ **Lors de la mise à jour depuis des versions antérieures à la v3.1.4 :** à partir de cette version, le schéma de partition *Minimal SPIFFS* est utilisé (1,9 Mo pour l'application avec OTA) et le firmware ne rentre plus dans l'ancien espace. Il ne peut pas être installé par OTA : réinstallez-le depuis l'installateur Web. Les données enregistrées dans la mémoire interne seront effacées (playlist active, paramètres de minuterie) ; la configuration et les GIFs sur la carte SD sont conservés. Si vous possédez déjà la version v3.1.4 ou v3.1.5... vous pouvez passer à la v3.1.8 par OTA.
+> ⚠️ **Lors de la mise à jour depuis des versions antérieures à la v3.1.4 :** à partir de cette version, le schéma de partition *Minimal SPIFFS* est utilisé (1,9 Mo pour l'application avec OTA) et le firmware ne rentre plus dans l'ancien espace. Il ne peut pas être installé par OTA : réinstallez-le depuis l'installateur Web. Les données enregistrées dans la mémoire interne seront effacées (playlist active, paramètres de minuterie) ; la configuration et les GIFs sur la carte SD sont conservés. Si vous possédez déjà la version v3.1.4 ou v3.1.5... vous pouvez passer à la v3.1.9 par OTA.
 
-Pour le détail des versions antérieures (marqueurs GIF en Arcade, reconnexion WiFi, IP dans le menu OSD...), consultez l'[Historique des modifications](#-historique-détaillé-des-modifications-v300--v318).
+Pour le détail des versions antérieures (marqueurs GIF en Arcade, reconnexion WiFi, IP dans le menu OSD...), consultez l'[Historique des modifications](#-historique-détaillé-des-modifications-v300--v319).
 
 ---
 
@@ -136,7 +145,6 @@ Le système se contrôle à l'aide d'un **bouton unique** (ou de la télécomman
 │   ├── 🖼️ Mode: [GIFs / Horloge]
 │   ├── 🔀 Aléatoire: [OUI / NON]
 │   ├── 🕹️ Arcade: [OFF / Batocera / Recalbox / ReplayOS / RetroBat]
-│   ├── 💬 Texte: [OUI / NON]
 │   └── 🔙 Retour
 ├── ☀️ Luminosité
 │   └── Luminosité: [5% - 100%]
@@ -165,6 +173,16 @@ Le système se contrôle à l'aide d'un **bouton unique** (ou de la télécomman
 │   │   ├── ⏱️ Rotation : [5, 15, 30, 60, 120]
 │   │   └── 🔙 Retour
 │   └── 🔙 Retour
+├── 💬 Texte: [ON / OFF]
+│   ├── 🔄 Activer: [OUI / NON]
+│   ├── 🖼️ Toutes les: [OFF, 2...10] GIFs
+│   ├── ⏳ Durée: [5...30] s
+│   ├── 🎨 Couleur: [Blanc, Rouge, Vert, Bleu, Jaune, Cyan, Magenta, Orange, Rose]
+│   ├── ⏱️ Pas: [10, 20, 30, 50, 80, 120] ms
+│   ├── 🔤 Police: [Bold, Light, Regular, SemiBold]
+│   ├── ✨ Effet: [Défilement, Montée, Lettres, Fondu, Pluie]
+│   ├── ⏸️ Pause: [1, 2, 3, 5] s
+│   └── 🔙 Retour
 ├── 🌡️ Météo: [ON / OFF]
 │   ├── 🔄 Activer: [OUI / NON]
 │   └── 🔙 Retour
@@ -176,9 +194,12 @@ Le système se contrôle à l'aide d'un **bouton unique** (ou de la télécomman
 ├── ⚙️ Paramètres avancés
 │   ├── ⚡ Vitesse I2S: [8, 10, 16, 20MHz]
 │   ├── 🔄 Rafraîchissement: [30, 60, 90, 120Hz]
+│   ├── 🐢 Délai GIF: [75, 100, 125, 150, 200]%
 │   ├── 🖼️ Buffer: [OUI / NON]
 │   ├── 👻 AntiGhost: [1, 2, 3, 4]
 │   ├── 🚀 Lecture SD: [4, 10, 20, 25MHz]
+│   ├── 🔁 ClkPhase: [ON / OFF]
+│   ├── 🧩 Driver: [SHIFTREG, FM6124, FM6126A, ICN2038S, MBI5124, SM5266P, DP3246]
 │   ├── 🎮 Mappage télécommande IR: [On, Off, Menu, Valider, Haut, Bas, Brillo+, Brillo-]
 │   ├── ⚠️ Réinitialisation
 │   └── 🔙 Retour
@@ -219,7 +240,7 @@ Application web moderne pour contrôler le panneau depuis n'importe quel apparei
 
 https://github.com/user-attachments/assets/f5231448-7862-4476-901e-ac25ac7f4248
 
-L'interface est divisée en **6 sections** :
+L'interface est divisée en **7 sections** :
 
 **1️⃣ Page d'accueil (Home)**
 - **☀️ Contrôle de la luminosité :** curseur 0–100 % avec application instantanée, sans redémarrage.
@@ -242,6 +263,7 @@ L'interface est divisée en **6 sections** :
 - Contrôle de la vitesse : curseur 5–200 ms/pas avec aperçu en direct.
 - **Effet d'entrée :** Défilement, Montée, Lettre par lettre, Fondu ou Pluie, avec une **pause** de 1 à 15 s entre l'entrée et la sortie. Pour les textes longs, le contenu est découpé par mots en pages. L'aperçu continue d'afficher le défilement. *(nouveau dans la v3.1.8)*.
 - Boutons « ▶ Envoyer » et « ■ Stop ».
+- **Texte entre les GIFs :** le dernier texte envoyé peut être intercalé entre les GIFs (voir *Paramètres → Texte défilant*) et il est conservé après un redémarrage. *(nouveau dans la v3.1.9)*
 
 **4️⃣ Mise à jour 🔄**
 - **OTA du firmware :** vérifie GitHub et met à jour automatiquement si une nouvelle version est disponible.
@@ -251,7 +273,7 @@ L'interface est divisée en **6 sections** :
 
 **5️⃣ Paramètres 🛠**
 
-Édition à distance de `config.ini`, organisée en 7 sections : Wi-Fi (SSID, mot de passe, afficher l'IP au démarrage, fuseau horaire), Matériel (nombre de panneaux, ordre des couleurs RVB/RBG/GBR, luminosité, vitesse I2S, taux de rafraîchissement, mise en mémoire tampon, anti-rémanence), Arcade (Batocera, Recalbox, ReplayOS ou aucun), Texte défilant, Horloge (actif, transition par particules, intervalle, durée, style, couleur), Météo (activer, ville, clé API, intervalle, texte sur l'horloge) et Langue (ES, EN, FR...).
+Édition à distance de `config.ini`, organisée en 9 sections : Wi-Fi (SSID, mot de passe, afficher l'IP au démarrage, fuseau horaire), Matériel (nombre de panneaux, ordre des couleurs RVB/RBG/GBR, luminosité, vitesse I2S, taux de rafraîchissement, mise en mémoire tampon, anti-rémanence, puce driver et phase de l'horloge), GIF (délai entre les images), Fichiers (activer l'explorateur de la SD), Arcade (Batocera, Recalbox, ReplayOS ou aucun), Texte défilant (activer, intervalle et durée entre les GIFs), Horloge (actif, transition par particules, intervalle, durée, style, couleur), Météo (activer, ville, clé API, intervalle, texte sur l'horloge) et Langue (ES, EN, FR...).
 
 Redémarrage automatique après enregistrement, uniquement si la modification l'exige.
 
@@ -261,6 +283,15 @@ S'ouvre depuis le lien "ℹ À propos" en bas de l'écran principal.
 - **Versions :** de la PWA et du firmware du panneau, avec alerte si une nouvelle version est disponible.
 - **Crédits :** créateur (`fjgordillo86`), licence MIT et lien vers le code source.
 - **Diagnostic en direct :** mémoire libre, dernier redémarrage, signal WiFi, carte SD, CPU et utilisation de la partition du firmware, avec bouton pour **copier le rapport** et l'joindre en cas de problème.
+
+**7️⃣ Fichiers 📁** *(nouveau dans la v3.1.9)*
+
+Explorateur de la carte SD, depuis le bouton 📁 de l'en-tête.
+- **Parcourir** les dossiers (50 par 50, avec « charger plus »), **télécharger** des fichiers, **téléverser** un ou plusieurs fichiers avec un pourcentage de progression (jusqu'à 16 Mo chacun), **supprimer** des fichiers ou des dossiers vides et **créer des dossiers**.
+- **Téléverser un `config.ini` :** l'ancien est conservé sous le nom `config.ini.bak` et le panneau redémarre pour appliquer le nouveau.
+- **Désactivé par défaut :** activez-le dans *Paramètres → Fichiers* ou avec `EXPLORADOR_ENABLE=1`.
+- ⚠️ **Sécurité :** le panneau n'a pas de mot de passe. Lorsque l'explorateur est activé, tout appareil de votre réseau local peut voir, téléverser et supprimer des fichiers de la carte SD, y compris `config.ini` (qui contient le mot de passe WiFi). Ne l'activez que sur un réseau de confiance.
+- Pendant un gros téléversement ou téléchargement, le panneau suspend la lecture quelques secondes.
 
 #### ⚙️ Installation et configuration de la PWA
 
@@ -289,6 +320,7 @@ S'ouvre depuis le lien "ℹ À propos" en bas de l'écran principal.
 - Le panneau doit se trouver sur le même réseau WiFi que votre appareil.
 - `CONFI_APP_ENABLE=1` dans le panneau, afin de pouvoir le contrôler depuis l'application.
 - `TEXT_ENABLE=1` pour permettre l'envoi de messages.
+- `EXPLORADOR_ENABLE=1` pour utiliser l'explorateur de fichiers de la carte SD (désactivé par défaut).
 - Connexion Internet sur le panneau pour l'OTA et les langues (accès sortant vers GitHub).
 - Les langues sont téléchargées une fois, puis fonctionnent hors ligne.
 - Pour utiliser la PWA depuis la carte SD : `index.htm.gz` dans `/web` sur la carte SD (copié manuellement ou via le bouton **Télécharger l'interface**).
@@ -522,7 +554,7 @@ Le fichier `config.ini` se trouve dans le dossier [Contenido SD](https://github.
 
 ```ini
 # ============================================================
-# 🕹️ RETRO PIXEL LED LITE v3.1.8 - FICHIER DE CONFIGURATION
+# 🕹️ RETRO PIXEL LED LITE v3.1.9 - FICHIER DE CONFIGURATION
 # ============================================================
 # Note: Ne laissez pas d'espaces autour du symbole '='.
 # Exemple correct: BRIGHTNESS=40
@@ -555,16 +587,28 @@ DOUBLE_BUFF=0
 LATCH_BLANK=1
 # Vitesse SD (MHz): 4, 10, 20 ou 25. Réduisez en cas d'erreurs de lecture
 SD_SPEED=10
+# Phase de l'horloge du panneau: 0=normale, 1=inversée. Essayez de la changer si l'image est décalée ou parasitée
+CLKPHASE=0
+# Puce driver du panneau: SHIFTREG (par défaut), FM6124, FM6126A, ICN2038S, MBI5124, SM5266P, DP3246
+DRIVER=SHIFTREG
+# Délai entre les images des GIFs en %: 100 = vitesse réelle, plus élevé = plus lent (75-200)
+GIF_DELAY_PCT=150
 
 [LOGIC]
 # Mode d'affichage: 0=GIFs, 1=Horloge seule
 PLAY_MODE=0
 # Active ou désactive la configuration via l'APP: 0=OFF, 1=ON (Nécessite le WiFi)
 CONFI_APP_ENABLE=1
+# Explorateur de fichiers de la PWA: 0=OFF, 1=ON (tout appareil de votre réseau pourra voir, téléverser et supprimer des fichiers de la SD)
+EXPLORADOR_ENABLE=0
 # Sélectionnez votre système Arcade: 0=OFF, 1=Batocera, 2=Recalbox, 3=ReplayOS, 4=RetroBat
 ARCADE_ENABLE=0
 # Active ou désactive le texte défilant: 0=OFF, 1=ON (Nécessite le WiFi)
 TEXT_ENABLE=1
+# Intervalle: Nombre de GIFs affichés entre chaque affichage du texte (0=jamais). Utilise le dernier texte envoyé depuis la PWA
+AUTO_TEXT_INT=0
+# Durée: Nombre de secondes d'affichage du texte
+TEXT_DURATION=10
 # Active ou désactive l'horloge: 0=OFF, 1=ON (Nécessite le WiFi)
 CLOCK_ENABLE=1
 # Mode de lecture: 0=Séquentiel, 1=Aléatoire
@@ -683,13 +727,13 @@ Activez l'option `Menu → Lecture → Arcade` pour que le panneau affiche les m
 > [!IMPORTANT]
 > Pour synchroniser vos ROMs, utiliser le script PC et installer les scripts de communication, consultez le guide détaillé propre à chaque système :
 >
-> **[👉 Instructions pour Batocera](https://github.com/fjgordillo86/RetroPixelLED-Lite/blob/main/README_BATOCERA.md)**
+> **[👉 Instructions pour Batocera](https://github.com/fjgordillo86/RetroPixelLED-Lite/blob/main/Frances/README_BATOCERA.md)**
 >
-> **[👉 Instructions pour Recalbox](https://github.com/fjgordillo86/RetroPixelLED-Lite/blob/main/README_RECALBOX.md)**
+> **[👉 Instructions pour Recalbox](https://github.com/fjgordillo86/RetroPixelLED-Lite/blob/main/Frances/README_RECALBOX.md)**
 >
-> **[👉 Instructions pour RetroBat](https://github.com/fjgordillo86/RetroPixelLED-Lite/blob/main/README_RETROBAT.md)**
+> **[👉 Instructions pour RetroBat](https://github.com/fjgordillo86/RetroPixelLED-Lite/blob/main/Frances/README_RETROBAT.md)**
 >
-> **[👉 Instructions pour ReplayOS](https://github.com/fjgordillo86/RetroPixelLED-Lite/blob/main/README_REPLAYOS.md)**
+> **[👉 Instructions pour ReplayOS](https://github.com/fjgordillo86/RetroPixelLED-Lite/blob/main/Frances/README_REPLAYOS.md)**
 
 ---
 
@@ -734,16 +778,25 @@ Détails techniques sur le fonctionnement interne du système :
 - **Barre de notifications dynamique :** lorsque la météo est active, l'horloge abaisse sa position (`startY=9`) pour afficher le paramètre `WEATHER_MSG`, l'icône météo et la température.
 - **Iconographie avancée (jour/nuit) :** icônes de 8×8 px dessinées sur mesure (Soleil, Lune, Nuages, Pluie, Neige, Orage, Brouillard), adaptées en fonction de l'heure.
 - **Système de playlists dynamiques :** prise en charge de plusieurs fichiers `.txt` dans `/playlists/`, permettant de basculer entre des collections thématiques depuis le menu OSD.
+- **💬 Texte auto-intercalé :** tous les *x* GIFs, il affiche le dernier texte pendant *x* secondes, avec son effet, puis reprend la lecture. Le message et son style sont conservés dans la mémoire interne.
+- **📂 Explorateur de fichiers :** API `/fs/*` (lister, télécharger, téléverser, supprimer, créer un dossier) avec chemins validés, téléversement atomique via un fichier temporaire et activation explicite (`EXPLORADOR_ENABLE`).
 - **Interruption automatique par l'horloge :** interrompt la galerie de GIFs tous les *x* GIFs pour afficher l'heure pendant *x* secondes, puis reprend la lecture là où elle s'était arrêtée.
 - **Résilience hors ligne :** en l'absence de WiFi, le système ignore la synchronisation et lit immédiatement les GIFs en s'appuyant sur l'horloge interne de la puce.
 - **Moteur de rendu Double Buffer :** exploite le DMA de l'ESP32 pour dessiner les images de manière invisible, sans aucun scintillement.
 
 ---
 
-## 📜 Historique détaillé des modifications (v3.0.0 → v3.1.8)
+## 📜 Historique détaillé des modifications (v3.0.0 → v3.1.9)
 
 | Fonctionnalité | Détail technique | Bénéfice |
 | :--- | :--- | :--- |
+| **🔧 Bibliothèques et plateforme mises à jour** | Toutes les bibliothèques mises à jour vers leur dernière version et plateforme ESP32 d'Arduino mise à jour vers la **3.3.13**. | **Une base plus actuelle**, avec les correctifs des dépendances. |
+| **🧩 `CLKPHASE` et `DRIVER`** | Réglages dans `config.ini`, le menu OSD et la PWA. `DRIVER` remplit à la fois `driver` et `line_decoder` de la bibliothèque de la matrice : `FM6124`, `FM6126A`, `ICN2038S` et `MBI5124` vont dans `driver` ; `SM5266P` définit `line_decoder` ; `DP3246` utilise `driver DP3246` avec `line_decoder TYPE595`. Appliqués à la création du DMA (redémarrage nécessaire). | **Compatibilité avec davantage de panneaux** sans recompiler. |
+| **🐢 `GIF_DELAY_PCT`** | La constante devient un réglage (25–400 %) modifiable depuis `config.ini`, l'OSD et la PWA, appliqué à l'image suivante. | **Vitesse des GIFs à votre goût**, sans redémarrage. |
+| **📂 Explorateur de fichiers (SD)** | Routes `/fs/list`, `/fs/get`, `/fs/put`, `/fs/del` et `/fs/mkdir` dans `FileExplorer.ino`. Liste paginée, validation des chemins, téléversement vers un fichier temporaire renommé à la fin (limite de 16 Mo ; 16 Ko pour `config.ini`, avec copie `.bak` et redémarrage). Désactivé par défaut (`EXPLORADOR_ENABLE`) : renvoie 403 s'il vaut 0. | **Gérer la SD par WiFi** sans la retirer du panneau. |
+| **💬 Texte entre les GIFs** | `AUTO_TEXT_INT` et `TEXT_DURATION`, avec un compteur de GIFs propre. Affiche le dernier texte envoyé, en relançant le défilement ou l'effet à chaque fois. Interrompu à l'ouverture du menu, à la réception d'un nouveau texte ou en veille. S'il coïncide avec l'horloge, l'horloge passe d'abord, puis le texte. | **Messages récurrents** sans les envoyer à la main. |
+| **💾 Texte persistant** | Le dernier texte, avec sa couleur, sa vitesse, sa police, son effet et sa pause, est enregistré dans la mémoire interne (`Preferences`, espace `texto-lite`). Seul ce qui change est écrit, et il est chargé au démarrage. | **Le texte survit aux redémarrages.** |
+| **🖥️ Sous-menu OSD « Texte »** | Nouvelle entrée du menu principal, après Horloge (14 entrées). *Lecture* ne garde que Mode, Aléatoire et Arcade. | **Toutes les options du texte** au même endroit. |
 | **💬 Effets d'entrée du texte** | `POST /texto` accepte `effect` (`scroll`, `rise`, `letters`, `fade`, `rain`) et `pause` (500–30000 ms). Chaque image de l'animation redessine l'écran complet (fonctionne avec et sans `DOUBLE_BUFF`), et rien n'est redessiné pendant la pause. Sans `effect`, le défilement est conservé. | **Messages plus percutants**, sans rien modifier dans Home Assistant ni dans les intégrations existantes. |
 | **📄 Texte long paginé** | Si le texte ne tient pas, il est découpé par mots en pages (jusqu'à 24, de 32 lettres maximum chacune), et chacune effectue entrée, pause et sortie. Un mot plus large que le panneau, ou plus de 24 pages, revient au défilement. | **Les effets fonctionnent aussi pour les phrases longues.** |
 | **✅ Sélection des cadrans (Aléatoire/Rotation)** | Masque de bits `dynMask` : `DYN_MASK` dans `config.ini`, `dynMask` dans `GET /status` et `POST /control`, et inclus dans la sauvegarde et la restauration des paramètres. Masque vide = tous ; la PWA empêche de décocher le dernier. | **Aléatoire et Rotation uniquement avec vos cadrans préférés.** |
@@ -897,7 +950,7 @@ Cette fonction active un serveur de fichiers sans fil afin de faciliter la maint
 
 ### ⚡ Optimisation et fonctionnalités
 
-- 📂 Gestionnaire de fichiers dans la PWA : téléversement de GIFs et création de playlists via WiFi (sous réserve de stabilité et de vitesse satisfaisantes).
+- 📂 Gestionnaire de fichiers dans la PWA : l'explorateur de base est déjà disponible dans la v3.1.9 ; il reste à ajouter le renommage/déplacement et la création de playlists via WiFi (sous réserve de stabilité et de vitesse satisfaisantes).
 
 ### 🎨 Esthétique et connectivité
 
