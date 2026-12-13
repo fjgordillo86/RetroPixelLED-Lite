@@ -1,5 +1,36 @@
 ## 📝 Changelog
 
+### [v3.1.9] - 2026-12-13
+**Retro Pixel LED Lite: "Compatibility"**
+
+#### ✨ Added
+* **Settings for problematic panels (`CLKPHASE` and `DRIVER`):** if a panel shows a blank, shifted, noisy, or ghosted image, you can now try the clock phase and the driver chip (`SHIFTREG`, `FM6124`, `FM6126A`, `ICN2038S`, `MBI5124`, `SM5266P`, or `DP3246`) from `config.ini`, the OSD menu (Advanced Settings), and the PWA (Hardware). They take effect after a reboot.
+* **GIF speed (`GIF_DELAY_PCT`):** frame delay in %, where `100` is the real speed and, the higher the value, the slower it plays (default `150`). Change it from `config.ini` (25–400), the OSD (*Advanced Settings → Delay GIF*), and the PWA (*GIF* section); it takes effect instantly, with no reboot.
+* **SD card file explorer in the PWA:** 📁 button to browse the card, download, upload (with a progress percentage), delete, and create folders over WiFi. When you upload a `config.ini`, the previous one is saved as `config.ini.bak` and the panel reboots to apply it. It ships **disabled**: enable it with `EXPLORADOR_ENABLE=1` or in *Settings → Files*.
+* **Text between GIFs:** like the clock, the text can appear every *N* GIFs for a few seconds (`AUTO_TEXT_INT` and `TEXT_DURATION`). It uses the last text sent from the PWA, with its color, font, speed, and effect.
+* **The text is stored in the panel's memory:** the last text and its style are still there after a reboot.
+* **New "Text" OSD submenu:** gathers all the text options: enable, every how many GIFs, duration, color, step, font, effect, and pause.
+* **Platform and libraries:** updated to the Arduino ESP32 platform **3.3.13** and to the latest version of the libraries.
+
+#### ⚙️ Improvements / Internal Changes
+* **`DRIVER`:** fills both `driver` and `line_decoder` of the matrix library. `FM6124`, `FM6126A`, `ICN2038S`, and `MBI5124` go to `driver`; `SM5266P` sets `line_decoder`; `DP3246` uses `driver DP3246` with `line_decoder TYPE595`. By default, `CLKPHASE=0` and `SHIFTREG`, as before.
+* **`GET/POST /config`:** new fields `CLKPHASE`, `DRIVER`, `GIF_DELAY_PCT`, `AUTO_TEXT_INT`, `TEXT_DURATION`, and `EXPLORADOR_ENABLE`.
+* **File explorer:** new `FileExplorer.ino` tab with the `/fs/list`, `/fs/get`, `/fs/put`, `/fs/del`, and `/fs/mkdir` routes. Paged listing, validated paths, upload to a temporary file that is renamed when finished (16 MB limit; 16 KB for `config.ini`). With `EXPLORADOR_ENABLE=0`, all of them return 403.
+* **Interleaved text:** its own GIF counter and `mostrarTextoTemporal()`, which restarts the scroll or effect on every appearance. It is interrupted when the menu is opened, a new text arrives, or the panel goes to sleep. If it coincides with the clock, the clock goes first and the text follows.
+* **Persistent text:** the message, color, speed, font, effect, and pause are saved in `Preferences` (`texto-lite` namespace). Only what changes is written, and it is loaded at boot.
+* **OSD menu:** the main menu grows to 14 entries (new *Text* entry after Clock); *Playback* is left with Mode, Random, and Arcade; *Advanced Settings* grows to 11 entries (Delay GIF, ClkPhase, and Driver).
+* **Languages (ES, EN, and FR):** new keys `MENU.texto`, `SUBMENU_REPRODUCCION.gifdelay`, `SUBMENU_AVANZADO.clkphase`, `SUBMENU_AVANZADO.driver`, and the `SUBMENU_TEXTO` section.
+* **PWA X.X.X.**
+
+#### ⚠️ Update Note
+* **From v3.1.4 or later** you can upgrade to v3.1.9 via OTA.
+* To see the explorer and the new settings with the PWA served from the SD card, press **UPDATE INTERFACE** under 🔄. To get the new menu texts, use **Download languages**.
+* If your `config.ini` does not have the new keys, the usual values are used: `CLKPHASE=0`, `DRIVER=SHIFTREG`, `GIF_DELAY_PCT=150`, `AUTO_TEXT_INT=0` (text is not interleaved), `TEXT_DURATION=10`, and `EXPLORADOR_ENABLE=0`.
+* ⚠️ With the explorer enabled, any device on your local network can view, upload, and delete files on the SD card (including `config.ini`, which contains the WiFi password). Enable it only on a trusted network.
+* If an incorrect `DRIVER` or `CLKPHASE` leaves the panel black, remove the SD card and edit `config.ini` with `CLKPHASE=0` and `DRIVER=SHIFTREG`.
+
+---
+
 ### [v3.1.8] - 2026-12-08
 **Retro Pixel LED Lite: "Effects"**
 
