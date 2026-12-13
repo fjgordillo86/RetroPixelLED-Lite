@@ -10,6 +10,7 @@
     "brillo": "Brightness: ",
     "wifi": "WiFi: ",
     "reloj": "Clock: ",
+    "texto": "Text: ",
     "clima": "Weather: ",
     "timer": "Timer: ",
     "avanzado": "Advanced",
@@ -25,7 +26,18 @@
 	"modo": "Mode: ",
 	"aleatorio": "Random: ",
 	"arcade": "Arcade: ",
-	"texto": "Text: "
+	"texto": "Text: ",
+	"gifdelay": "GIF Delay: "
+  },
+  "SUBMENU_TEXTO": {
+    "titulo": "TEXT ",
+    "cada": "Every: ",
+    "ver": "Show: ",
+    "color": "Color: ",
+    "paso": "Step: ",
+    "fuente": "Font: ",
+    "efecto": "Effect: ",
+    "pausa": "Pause: "
   },
   "SUBMENU_BRILLO": {
     "titulo": "BRIGHTNESS",
@@ -79,6 +91,8 @@
     "buffer": "Buffer: ",
     "antighos": "AntiGhost: ",
 	"sdspeed": "SD Reading: ",
+	"clkphase": "ClkPhase: ",
+	"driver": "Driver: ",
 	"mapear": "Map IR Remote",
     "reset": "Factory Reset"
   },
