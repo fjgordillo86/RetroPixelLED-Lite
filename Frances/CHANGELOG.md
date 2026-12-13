@@ -1,5 +1,36 @@
 ## 📝 Changelog (Registre des modifications)
 
+### [v3.1.9] - 2026-12-13
+**Retro Pixel LED Lite : « Compatibilité »**
+
+#### ✨ Ajouté
+* **Réglages pour les panneaux problématiques (`CLKPHASE` et `DRIVER`) :** si un panneau affiche une image vide, décalée, parasitée ou avec des rémanences, il est désormais possible d'essayer la phase de l'horloge et la puce driver (`SHIFTREG`, `FM6124`, `FM6126A`, `ICN2038S`, `MBI5124`, `SM5266P` ou `DP3246`) depuis `config.ini`, le menu OSD (Paramètres avancés) et la PWA (Matériel). Ils s'appliquent après un redémarrage.
+* **Vitesse des GIFs (`GIF_DELAY_PCT`) :** délai entre les images en %, où `100` correspond à la vitesse réelle et, plus la valeur est élevée, plus la lecture est lente (par défaut `150`). Se modifie depuis `config.ini` (25–400), l'OSD (*Paramètres avancés → Délai GIF*) et la PWA (section *GIF*) ; il s'applique immédiatement, sans redémarrage.
+* **Explorateur de fichiers de la carte SD dans la PWA :** bouton 📁 pour parcourir la carte, télécharger, téléverser (avec pourcentage de progression), supprimer et créer des dossiers par WiFi. Lorsqu'on téléverse un `config.ini`, l'ancien est conservé sous le nom `config.ini.bak` et le panneau redémarre pour l'appliquer. Il est livré **désactivé** : on l'active avec `EXPLORADOR_ENABLE=1` ou dans *Paramètres → Fichiers*.
+* **Texte entre les GIFs :** comme l'horloge, le texte peut s'afficher tous les *N* GIFs pendant quelques secondes (`AUTO_TEXT_INT` et `TEXT_DURATION`). Il utilise le dernier texte envoyé depuis la PWA, avec sa couleur, sa police, sa vitesse et son effet.
+* **Le texte est conservé dans la mémoire du panneau :** le dernier texte et son style sont toujours là après un redémarrage.
+* **Nouveau sous-menu OSD « Texte » :** regroupe toutes les options du texte : activation, tous les combien de GIFs, durée, couleur, pas, police, effet et pause.
+* **Plateforme et bibliothèques :** mise à jour vers la plateforme ESP32 d'Arduino **3.3.13** et vers la dernière version des bibliothèques.
+
+#### ⚙️ Améliorations / Changements internes
+* **`DRIVER` :** renseigne à la fois `driver` et `line_decoder` de la bibliothèque de la matrice. `FM6124`, `FM6126A`, `ICN2038S` et `MBI5124` vont dans `driver` ; `SM5266P` définit `line_decoder` ; `DP3246` utilise `driver DP3246` avec `line_decoder TYPE595`. Par défaut, `CLKPHASE=0` et `SHIFTREG`, comme avant.
+* **`GET/POST /config` :** nouveaux champs `CLKPHASE`, `DRIVER`, `GIF_DELAY_PCT`, `AUTO_TEXT_INT`, `TEXT_DURATION` et `EXPLORADOR_ENABLE`.
+* **Explorateur de fichiers :** nouvel onglet `FileExplorer.ino` avec les routes `/fs/list`, `/fs/get`, `/fs/put`, `/fs/del` et `/fs/mkdir`. Liste paginée, chemins validés, téléversement vers un fichier temporaire renommé à la fin (limite de 16 Mo ; 16 Ko pour `config.ini`). Avec `EXPLORADOR_ENABLE=0`, toutes renvoient 403.
+* **Texte intercalé :** compteur de GIFs propre et `mostrarTextoTemporal()`, qui relance le défilement ou l'effet à chaque apparition. Il est interrompu à l'ouverture du menu, à la réception d'un nouveau texte ou en veille. S'il coïncide avec l'horloge, l'horloge passe d'abord, puis le texte.
+* **Texte persistant :** le message, la couleur, la vitesse, la police, l'effet et la pause sont enregistrés dans `Preferences` (espace `texto-lite`). Seul ce qui change est écrit, et le tout est chargé au démarrage.
+* **Menu OSD :** le menu principal passe à 14 entrées (nouvelle entrée *Texte* après Horloge) ; *Lecture* ne garde que Mode, Aléatoire et Arcade ; *Paramètres avancés* passe à 11 entrées (Délai GIF, ClkPhase et Driver).
+* **Langues (ES, EN et FR) :** nouvelles clés `MENU.texto`, `SUBMENU_REPRODUCCION.gifdelay`, `SUBMENU_AVANZADO.clkphase`, `SUBMENU_AVANZADO.driver` et la section `SUBMENU_TEXTO`.
+* **PWA X.X.X.**
+
+#### ⚠️ Note de mise à jour
+* **À partir de la v3.1.4 ou supérieure**, vous pouvez passer à la v3.1.9 par OTA.
+* Pour voir l'explorateur et les nouveaux réglages avec la PWA servie depuis la carte SD, appuyez sur **METTRE À JOUR L'INTERFACE** sous 🔄. Pour obtenir les nouveaux textes du menu, utilisez **Télécharger les langues**.
+* Si votre `config.ini` ne contient pas les nouvelles clés, les valeurs habituelles sont utilisées : `CLKPHASE=0`, `DRIVER=SHIFTREG`, `GIF_DELAY_PCT=150`, `AUTO_TEXT_INT=0` (le texte n'est pas intercalé), `TEXT_DURATION=10` et `EXPLORADOR_ENABLE=0`.
+* ⚠️ Lorsque l'explorateur est activé, tout appareil de votre réseau local peut voir, téléverser et supprimer des fichiers de la carte SD (y compris `config.ini`, qui contient le mot de passe WiFi). Ne l'activez que sur un réseau de confiance.
+* Si un `DRIVER` ou un `CLKPHASE` incorrect laisse le panneau noir, retirez la carte SD et modifiez `config.ini` avec `CLKPHASE=0` et `DRIVER=SHIFTREG`.
+
+---
+
 ### [v3.1.8] - 2026-12-08
 **Retro Pixel LED Lite : « Effets »**
 
