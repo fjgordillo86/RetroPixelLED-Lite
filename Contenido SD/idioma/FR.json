@@ -10,6 +10,7 @@
     "brillo": "Luminosite: ",
     "wifi": "WiFi: ",
     "reloj": "Horloge: ",
+    "texto": "Texte: ",
     "clima": "Meteo: ",
     "timer": "Minuteur: ",
     "avanzado": "Menu Avance",
@@ -25,7 +26,18 @@
     "modo": "Mode: ",
     "aleatorio": "Aleatoire: ",
     "arcade": "Arcade: ",
-	"texto": "Texte: "
+	"texto": "Texte: ",
+	"gifdelay": "Delai GIF: "
+  },
+  "SUBMENU_TEXTO": {
+    "titulo": "TEXTE ",
+    "cada": "Tous les: ",
+    "ver": "Voir: ",
+    "color": "Couleur: ",
+    "paso": "Pas: ",
+    "fuente": "Police: ",
+    "efecto": "Effet: ",
+    "pausa": "Pause: "
   },
   "SUBMENU_BRILLO": {
     "titulo": "LUMINOSITE",
@@ -79,6 +91,8 @@
     "buffer": "Tampon: ",
     "antighos": "Antighosting: ",
 	"sdspeed": "Lecture SD: ",
+	"clkphase": "ClkPhase: ",
+	"driver": "Driver: ",
     "mapear": "Mapper telec IR",
     "reset": "Remise a zero"
   },
