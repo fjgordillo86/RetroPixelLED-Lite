@@ -1,10 +1,13 @@
 {
-  "v": 318,
-  "web": 202,
+  "v": 319,
+  "web": 203,
   "url": "https://github.com/fjgordillo86/RetroPixelLED-Lite/raw/refs/heads/main/docs/firmware.bin",
   "notes": [
-    "Nuevos efectos de transición en modo Texto.",
-    "Selecciona que relojes quieres mostrar.",
-    "Nuevo Reloj 8bits estilo Duck Hunt."
+    "Selección en ajustes del chip driver del Panel.",
+    "Actualización de librerias a la última versión.",
+    "Actualización plataforma ESP32 a 3.3.13.",
+    "Ajuste de velocidad de reproducción de los GIF.",
+    "Mostrar texto cada x nº de GIFs.",
+    "Explorador de archivos en la PWA."
   ]
 }
