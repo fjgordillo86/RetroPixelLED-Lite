@@ -221,6 +221,21 @@
   .plItem .plCheck{opacity:0; font-size:14px;}
   .plItem.active .plCheck{opacity:1;}
 
+  /* ---------- Explorador de archivos ---------- */
+  .fsPath{font-size:11px; color:var(--amber); word-break:break-all; margin:6px 0 10px;}
+  .fsBar{display:flex; gap:8px; margin-bottom:10px;}
+  .fsBar button{
+    flex:1; padding:10px 6px; border-radius:8px; border:1px solid var(--grid-line);
+    background:var(--bg-deep); color:var(--text-primary); cursor:pointer;
+    font-family:var(--font-pixel); font-size:9px; letter-spacing:1px;
+  }
+  .fsRow{
+    display:flex; align-items:center; gap:8px; padding:10px 12px;
+    background:var(--bg-deep); border:1px solid var(--grid-line); border-radius:8px; font-size:12px;
+  }
+  .fsRow .fsName{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer;}
+  .fsRow .fsSize{color:var(--text-dim); font-size:10px; white-space:nowrap;}
+  .fsRow button{background:none; border:none; color:var(--text-dim); font-size:15px; cursor:pointer; padding:4px 6px;}
   /* ---------- Subida y borrado de fondos del reloj ---------- */
   .bgUploadPanel{margin:12px 0 16px; padding:12px; background:var(--bg-deep); border:1px solid var(--grid-line); border-radius:8px;}
   .bgUploadPanel .modalSub{margin:8px 0 4px;}
@@ -414,6 +429,7 @@
     <div class="headerBtns">
       <button class="gear" id="timerBtn" aria-label="Temporizador">⏰</button>
       <button class="gear" id="updateBtn" aria-label="Actualización">🔄</button>
+      <button class="gear" id="filesBtn" aria-label="Archivos de la SD">📁</button>
       <button class="gear" id="settingsBtn" aria-label="Ajustes del panel">🛠</button>
       <button class="gear" id="gearBtn" aria-label="Conexión">⚙</button>
     </div>
@@ -606,8 +622,24 @@
   </div>
 </div>
 
-<div class="modalOverlay" id="bgOverlay">
+<div class="modalOverlay" id="fsOverlay">
   <div class="modalBox">
+    <div class="modalHead">
+      <h2>ARCHIVOS SD</h2>
+      <button class="modalClose" id="fsClose">✕</button>
+    </div>
+    <div class="fsPath" id="fsPath"></div>
+    <div class="fsBar">
+      <button id="fsUp">⬆ SUBIR</button>
+      <button id="fsNew">＋ CARPETA</button>
+    </div>
+    <input type="file" id="fsFile" multiple hidden>
+    <div id="fsBody"><div class="cfgLoading">Cargando...</div></div>
+    <div class="otaResult" id="fsMsg"></div>
+  </div>
+</div>
+
+<div class="modalOverlay" id="bgOverlay">  <div class="modalBox">
     <div class="modalHead">
       <h2>FONDOS DEL RELOJ</h2>
       <button class="modalClose" id="bgClose">✕</button>
@@ -735,8 +767,8 @@
 /* ---- Servida desde el propio panel (http://retropixel.local) o desde GitHub Pages ---- */
 const EN_PANEL        = location.protocol === 'http:' && !/\.github\.io$/i.test(location.hostname);
 const PWA_PAGES       = 'https://fjgordillo86.github.io/RetroPixelLED-Lite/';
-const PWA_WEB_NUM     = 202;        // version de ESTA interfaz: subirla en cada release (igual que "web" en docs/version.json)
-const PWA_VERSION_TXT = '2.0.2';  // igual que PWA_VERSION de sw.js (solo se muestra en "Acerca de")
+const PWA_WEB_NUM     = 203;        // version de ESTA interfaz: subirla en cada release (igual que "web" en docs/version.json)
+const PWA_VERSION_TXT = '2.0.3';  // igual que PWA_VERSION de sw.js (solo se muestra en "Acerca de")
 function apiBase(ip){ return EN_PANEL ? '' : 'http://' + ip; }   // desde el panel: misma URL, sin IP
 const VERSION_URL = EN_PANEL ? PWA_PAGES + 'version.json' : '../version.json';
 const VERSION_TTL = 6 * 3600 * 1000;      // como mucho una consulta cada 6 h (salvo al abrir el modal 🔄)
@@ -2048,14 +2080,26 @@ const CONFIG_SCHEMA = [
     { key:'DOUBLE_BUFF', label:'Doble buffer', type:'toggle' },
     { key:'LATCH_BLANK', label:'Anti-ghosting (1-4)', type:'number', min:1, max:4 },
 	{ key:'SD_SPEED', label:'Velocidad lectura SD', type:'select', options:[
-    {v:4,l:'4 MHz (seguro)'},{v:10,l:'10 MHz'},{v:20,l:'20 MHz'},{v:25,l:'25 MHz'}] },
+		{v:4,l:'4 MHz (seguro)'},{v:10,l:'10 MHz'},{v:20,l:'20 MHz'},{v:25,l:'25 MHz'}] },
+	{ key:'CLKPHASE', label:'Clock Phase', type:'toggle' },
+    { key:'DRIVER', label:'Chip driver del panel', type:'select', options:[
+        {v:'SHIFTREG',l:'SHIFTREG (por defecto)'},{v:'FM6124',l:'FM6124'},{v:'FM6126A',l:'FM6126A'},
+        {v:'ICN2038S',l:'ICN2038S'},{v:'MBI5124',l:'MBI5124'},{v:'SM5266P',l:'SM5266P'},{v:'DP3246',l:'DP3246 (SM5368/DP32020A)'}] },
+  ]},
+    { group: 'GIF', fields: [
+    { key:'GIF_DELAY_PCT', label:'Retardo entre fotogramas (%): 100 = real, más = más lento', type:'number', min:75, max:200 },
   ]},
   { group: 'Arcade', fields: [
     { key:'ARCADE_ENABLE', label:'Sistema Arcade', type:'select', options:[
         {v:0,l:'OFF'},{v:1,l:'Batocera'},{v:2,l:'Recalbox'},{v:3,l:'ReplayOS'},{v:4,l:'RetroBat'}] },
   ]},
+    { group: 'Archivos', fields: [
+    { key:'EXPLORADOR_ENABLE', label:'Explorador de archivos de la SD', type:'toggle' },
+  ]},
   { group: 'Texto Deslizante', fields: [
     { key:'TEXT_ENABLE', label:'Activar Texto Scroll', type:'toggle' },
+    { key:'AUTO_TEXT_INT', label:'Intervalo del texto (nº de GIFs, 0 = nunca)', type:'number', min:0, max:99 },
+    { key:'TEXT_DURATION', label:'Duración del texto (segundos)', type:'number', min:1, max:120 },
   ]},
   { group: 'Reloj', fields: [
     { key:'CLOCK_ENABLE', label:'Reloj activo', type:'toggle' },
@@ -2137,6 +2181,12 @@ function renderConfigForm(data){
     }
     if (grupo.group === 'WiFi'){
       html += `<div class="cfgWarning">⚠ Si el SSID o la contraseña son incorrectos, el panel no podrá reconectarse y solo podrás recuperarlo editando la tarjeta SD a mano.</div>`;
+    }
+    if (grupo.group === 'Archivos'){
+      html += `<div class="cfgWarning">⚠ Con el explorador activado, cualquier dispositivo de tu red local puede ver, descargar, subir y borrar archivos de la tarjeta SD (incluido config.ini, con la contraseña WiFi). Actívalo solo en una red de confianza y desactívalo cuando no lo uses.</div>`;
+    }
+	if (grupo.group === 'Hardware'){
+      html += `<div class="cfgWarning">⚠ CLKPHASE y Chip driver son ajustes del propio panel y se aplican al reiniciar. Cámbialos solo si la imagen sale desplazada, con ruido o en blanco. Si eliges un driver que no corresponde a tu panel, puede quedarse en negro y solo podrás recuperarlo editando config.ini en la tarjeta SD (DRIVER=SHIFTREG y CLKPHASE=0).</div>`;
     }
     html += `</div>`;
   }
@@ -2414,6 +2464,170 @@ async function seleccionarPlaylist(name){
 
 document.getElementById('plClose').addEventListener('click', () => plOverlay.classList.remove('open'));
 
+/* =========================================================
+   EXPLORADOR DE ARCHIVOS (SD)
+   ========================================================= */
+const fsOverlay = document.getElementById('fsOverlay');
+const fsBody    = document.getElementById('fsBody');
+const fsPathEl  = document.getElementById('fsPath');
+const fsMsg     = document.getElementById('fsMsg');
+const fsFile    = document.getElementById('fsFile');
+let fsRuta = '/';
+let fsItems = [];
+let fsOffset = 0;
+let fsHayMas = false;
+
+function fsApi(p){ return apiBase(ipEl.value.trim()) + p; }
+function fsEsc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fsTam(n){ return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+function fsUnir(dir, n){ return (dir === '/' ? '' : dir) + '/' + n; }
+function fsMensaje(t, tipo){ fsMsg.textContent = t; fsMsg.className = 'otaResult' + (tipo ? ' ' + tipo : ''); }
+
+async function abrirArchivos(){
+  const ip = ipEl.value.trim();
+  if (!ip){ setStatus('Configura la IP del panel (⚙)', 'err'); connPanel.classList.add('open'); return; }
+  fsOverlay.classList.add('open');
+  fsMensaje('');
+  fsCargar('/');
+}
+
+async function fsCargar(ruta, mas){
+  if (!mas){
+    fsRuta = ruta; fsItems = []; fsOffset = 0; fsHayMas = false;
+    fsBody.innerHTML = '<div class="cfgLoading">Cargando...</div>';
+  }
+  try {
+    const res = await fetch(fsApi('/fs/list?path=' + encodeURIComponent(fsRuta) + '&offset=' + fsOffset), { signal: AbortSignal.timeout(8000) });
+    if (res.status === 403){
+      fsBody.innerHTML = '<div class="cfgLoading">El explorador está desactivado.<br>Actívalo en Ajustes → Archivos.</div>';
+      return;
+    }
+    if (!res.ok) throw new Error(res.status === 404 ? 'carpeta no encontrada' : 'HTTP ' + res.status);
+    const data = await res.json();
+    fsItems = fsItems.concat(data.items || []);
+    fsOffset = data.next || fsItems.length;
+    fsHayMas = !!data.more;
+    fsRender();
+  } catch (e){
+    fsBody.innerHTML = '<div class="cfgLoading">No se pudo leer la SD (' + fsEsc(e.message) + ')</div>';
+  }
+}
+
+function fsRender(){
+  fsPathEl.textContent = '📂 ' + fsRuta;
+  const orden = fsItems.map((it, i) => ({ it, i }))
+    .sort((a, b) => (b.it.d - a.it.d) || a.it.n.localeCompare(b.it.n, undefined, { numeric: true, sensitivity: 'base' }));
+
+  let h = '<div class="plList">';
+  if (fsRuta !== '/') h += '<div class="fsRow"><span class="fsName" data-act="up">📁 ..</span></div>';
+  for (const { it, i } of orden){
+    h += '<div class="fsRow"><span class="fsName" data-act="' + (it.d ? 'open' : 'dl') + '" data-i="' + i + '">' +
+         (it.d ? '📁 ' : '📄 ') + fsEsc(it.n) + '</span>' +
+         (it.d ? '' : '<span class="fsSize">' + fsTam(it.s) + '</span><button data-act="dl" data-i="' + i + '" aria-label="Descargar">⬇</button>') +
+         '<button data-act="del" data-i="' + i + '" aria-label="Borrar">❌</button></div>';
+  }
+  if (!fsItems.length) h += '<div class="cfgLoading">Carpeta vacía</div>';
+  if (fsHayMas) h += '<div class="fsRow"><span class="fsName" data-act="more">… cargar más</span></div>';
+  fsBody.innerHTML = h + '</div>';
+}
+
+fsBody.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const it = fsItems[+el.dataset.i];
+  switch (el.dataset.act){
+    case 'up':   fsCargar(fsRuta.replace(/\/[^\/]+$/, '') || '/'); break;
+    case 'open': fsCargar(fsUnir(fsRuta, it.n)); break;
+    case 'dl':   fsDescargar(it); break;
+    case 'del':  fsBorrar(it); break;
+    case 'more': fsCargar(fsRuta, true); break;
+  }
+});
+
+async function fsDescargar(it){
+  fsMensaje('Descargando ' + it.n + '...');
+  try {
+    const res = await fetch(fsApi('/fs/get?path=' + encodeURIComponent(fsUnir(fsRuta, it.n))));
+    if (!res.ok) throw new Error(await res.text() || 'HTTP ' + res.status);
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement('a');
+    a.href = url; a.download = it.n;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    fsMensaje('Descargado ✓', 'ok');
+  } catch (e){
+    fsMensaje('Error al descargar: ' + e.message, 'err');
+  }
+}
+
+function fsEnviar(file){
+  return new Promise((ok, ko) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', fsApi('/fs/put?path=' + encodeURIComponent(fsRuta)));
+    x.upload.onprogress = e => { if (e.lengthComputable) fsMensaje('Subiendo ' + file.name + ': ' + Math.round(e.loaded * 100 / e.total) + ' %'); };
+    x.onload  = () => x.status === 200 ? ok(x.responseText) : ko(new Error(x.responseText || 'HTTP ' + x.status));
+    x.onerror = () => ko(new Error('sin conexión con el panel'));
+    const fd = new FormData();
+    fd.append('file', file, file.name);
+    x.send(fd);
+  });
+}
+
+async function fsSubir(files){
+  for (const file of files){
+    if (/config\.ini$/i.test(file.name) && fsRuta === '/' &&
+        !confirm('Vas a sustituir config.ini. Se guardará una copia como config.ini.bak y el panel se reiniciará. ¿Continuar?')) return;
+    try {
+      const r = await fsEnviar(file);
+      if (r === 'OK-REINICIO'){ fsMensaje('config.ini sustituido. El panel se está reiniciando...', 'ok'); return; }
+    } catch (e){
+      fsMensaje('Error subiendo ' + file.name + ': ' + e.message, 'err');
+      return;
+    }
+  }
+  fsMensaje('Subida completa ✓', 'ok');
+  fsCargar(fsRuta);
+}
+
+async function fsPostJson(ruta, path){
+  const res = await fetch(fsApi(ruta), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path }),
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!res.ok) throw new Error(await res.text() || 'HTTP ' + res.status);
+}
+
+async function fsBorrar(it){
+  if (!confirm('¿Borrar "' + it.n + '" de la SD?')) return;
+  try {
+    await fsPostJson('/fs/del', fsUnir(fsRuta, it.n));
+    fsMensaje('Borrado ✓', 'ok');
+    fsCargar(fsRuta);
+  } catch (e){
+    fsMensaje('No se pudo borrar: ' + e.message, 'err');
+  }
+}
+
+async function fsNuevaCarpeta(){
+  const n = (prompt('Nombre de la carpeta nueva') || '').trim();
+  if (!n) return;
+  if (/[\/\\]/.test(n)){ fsMensaje('El nombre no puede contener / ni \\', 'err'); return; }
+  try {
+    await fsPostJson('/fs/mkdir', fsUnir(fsRuta, n));
+    fsMensaje('Carpeta creada ✓', 'ok');
+    fsCargar(fsRuta);
+  } catch (e){
+    fsMensaje('No se pudo crear: ' + e.message, 'err');
+  }
+}
+
+document.getElementById('filesBtn').addEventListener('click', abrirArchivos);
+document.getElementById('fsClose').addEventListener('click', () => fsOverlay.classList.remove('open'));
+document.getElementById('fsUp').addEventListener('click', () => fsFile.click());
+document.getElementById('fsNew').addEventListener('click', fsNuevaCarpeta);
+fsFile.addEventListener('change', () => { if (fsFile.files.length) fsSubir(Array.from(fsFile.files)); fsFile.value = ''; });
 /* =========================================================
    ACTUALIZACIÓN: OTA + Idiomas
    ========================================================= */
