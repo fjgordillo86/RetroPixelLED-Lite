@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    RetroPixelLED - Renombrador de GIFs Arcade v2.1
+    RetroPixelLED - Renombrador de GIFs Arcade v2.2
 .DESCRIPTION
     Sustituye al renombrado "a ciegas" del script anterior (que asumia que limpiar el
     nombre humano del archivo ya daba el romset de MAME, cosa que casi nunca es cierta)
@@ -23,7 +23,7 @@
          renombrados cuyo nombre coincide con un romset presente en ese sistema.
 #>
 
-$Host.UI.RawUI.WindowTitle = "RetroPixelLED - Renombrador de GIFs v2.1"
+$Host.UI.RawUI.WindowTitle = "RetroPixelLED - Renombrador de GIFs v2.2"
 $OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = "Stop"
 
@@ -66,6 +66,16 @@ function Get-ConfigValue([string]$key, [string]$defaultValue, [string]$prompt) {
     }
     Save-Config $cfg
     return $entrada
+}
+
+# Olvida una ruta de destino guardada en el JSON que apunte al nombre de equipo
+# generico (\\BATOCERA o \\RECALBOX) cuando las ROMS estan en otro equipo.
+function Remove-RutaAntigua([string]$key, [string]$equipo, [string]$romsRoot) {
+    $cfg = $script:Config
+    if ($cfg.PSObject.Properties.Name -notcontains $key) { return }
+    if (($cfg.$key -like "\\$equipo\*") -and ($romsRoot -notlike "\\$equipo\*")) {
+        $cfg.PSObject.Properties.Remove($key)
+    }
 }
 
 function Select-Multiple([array]$items, [string]$labelProp, [string]$promptTitle) {
@@ -633,7 +643,7 @@ function Invoke-CopiarGifsASistemas {
     Write-Host "  OPCION 2: COPIAR GIFS A CARPETAS DE SISTEMA" -ForegroundColor Cyan
     Write-Host "===================================================" -ForegroundColor Magenta
 
-    $romsRoot = Get-ConfigValue "RomsRoot" "D:\ROMS" "Ruta de la carpeta ROMS de ReplayOS"
+    $romsRoot = Get-ConfigValue "RomsRoot" "D:\ROMS" "Ruta de la carpeta ROMS (ReplayOS, Batocera o Recalbox)"
     $gifSourceRoot = Get-ConfigValue "GifSourceRoot" "" "Ruta de la carpeta con los GIFs ya renombrados"
 
     Write-Host ""
@@ -645,10 +655,16 @@ function Invoke-CopiarGifsASistemas {
 
     switch ($destinoOpt) {
         "2" {
-            $arcadeRoot = Get-ConfigValue "ArcadeRoot_Batocera" "\\BATOCERA\roms\marquesinas\Arcade" "Ruta de marquesinas/Arcade de Batocera (recurso de red)"
+            # El destino por defecto se calcula a partir de la ruta de ROMS indicada
+            $defecto = Join-Path $romsRoot "marquesinas\Arcade"
+            Remove-RutaAntigua "ArcadeRoot_Batocera" "BATOCERA" $romsRoot
+            $arcadeRoot = Get-ConfigValue "ArcadeRoot_Batocera" $defecto "Ruta de marquesinas/Arcade de Batocera (recurso de red)"
         }
         "3" {
-            $arcadeRoot = Get-ConfigValue "ArcadeRoot_Recalbox" "\\RECALBOX\share\marquesinas\Arcade" "Ruta de marquesinas/Arcade de Recalbox (recurso de red)"
+            # En Recalbox, marquesinas cuelga de share (un nivel por encima de roms)
+            $defecto = Join-Path ($romsRoot -replace '\\roms\\?$', '') "marquesinas\Arcade"
+            Remove-RutaAntigua "ArcadeRoot_Recalbox" "RECALBOX" $romsRoot
+            $arcadeRoot = Get-ConfigValue "ArcadeRoot_Recalbox" $defecto "Ruta de marquesinas/Arcade de Recalbox (recurso de red)"
         }
         Default {
             $arcadeRoot = Get-ConfigValue "ArcadeRoot" "D:\Arcade" "Ruta de la carpeta Arcade de destino (SD de ReplayOS)"
@@ -704,7 +720,8 @@ function Invoke-CopiarGifsASistemas {
         }
 
         Write-Host "GIFs copiados a [$($sistema.Nombre)]: $copiados" -ForegroundColor White
-        if ($copiados -gt 0) {
+        # El recordatorio solo aplica al destino ReplayOS (no a Batocera ni Recalbox)
+        if ($copiados -gt 0 -and $destinoOpt -notin "2", "3") {
             Write-Host "Recuerda: ejecuta la Opcion 3 del Script Marquesinas_ReplayOS $($sistema.Nombre).txt" -ForegroundColor Yellow
         }
     }
@@ -716,7 +733,7 @@ function Invoke-CopiarGifsASistemas {
 do {
     Clear-Host
     Write-Host "===================================================" -ForegroundColor Magenta
-    Write-Host "   Retro Pixel LED lite - RENOMBRADOR DE GIFS v2.1" -ForegroundColor White
+    Write-Host "   Retro Pixel LED lite - RENOMBRADOR DE GIFS v2.2" -ForegroundColor White
     Write-Host "===================================================" -ForegroundColor Magenta
     Write-Host ""
     Write-Host "  1) Renombrar GIFs (MAME.dat + diccionario manual)" -ForegroundColor White
