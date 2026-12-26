@@ -767,8 +767,8 @@
 /* ---- Servida desde el propio panel (http://retropixel.local) o desde GitHub Pages ---- */
 const EN_PANEL        = location.protocol === 'http:' && !/\.github\.io$/i.test(location.hostname);
 const PWA_PAGES       = 'https://fjgordillo86.github.io/RetroPixelLED-Lite/';
-const PWA_WEB_NUM     = 203;        // version de ESTA interfaz: subirla en cada release (igual que "web" en docs/version.json)
-const PWA_VERSION_TXT = '2.0.3';  // igual que PWA_VERSION de sw.js (solo se muestra en "Acerca de")
+const PWA_WEB_NUM     = 204;        // version de ESTA interfaz: subirla en cada release (igual que "web" en docs/version.json)
+const PWA_VERSION_TXT = '2.0.4';  // igual que PWA_VERSION de sw.js (solo se muestra en "Acerca de")
 function apiBase(ip){ return EN_PANEL ? '' : 'http://' + ip; }   // desde el panel: misma URL, sin IP
 const VERSION_URL = EN_PANEL ? PWA_PAGES + 'version.json' : '../version.json';
 const VERSION_TTL = 6 * 3600 * 1000;      // como mucho una consulta cada 6 h (salvo al abrir el modal 🔄)
@@ -2085,6 +2085,9 @@ const CONFIG_SCHEMA = [
     { key:'DRIVER', label:'Chip driver del panel', type:'select', options:[
         {v:'SHIFTREG',l:'SHIFTREG (por defecto)'},{v:'FM6124',l:'FM6124'},{v:'FM6126A',l:'FM6126A'},
         {v:'ICN2038S',l:'ICN2038S'},{v:'MBI5124',l:'MBI5124'},{v:'SM5266P',l:'SM5266P'},{v:'DP3246',l:'DP3246 (SM5368/DP32020A)'}] },
+    { key:'WIFI_TX_POWER', label:'Potencia WiFi', type:'select', options:[
+        {v:8,l:'8,5 dBm'},{v:11,l:'11 dBm'},{v:13,l:'13 dBm (por defecto)'},
+        {v:15,l:'15 dBm'},{v:17,l:'17 dBm'},{v:19,l:'19,5 dBm (máximo)'}] },
   ]},
     { group: 'GIF', fields: [
     { key:'GIF_DELAY_PCT', label:'Retardo entre fotogramas (%): 100 = real, más = más lento', type:'number', min:75, max:200 },
@@ -2973,6 +2976,7 @@ function aboutPintarDiag(d){
   aboutFila(g, 'Mayor bloque libre', aboutKB(d.heapBlock), d.heapBlock < ABOUT_BLOQUE_MIN ? 'warn' : 'ok');
   aboutFila(g, 'Bloque mínimo observado', aboutKB(d.heapBlockMin), d.heapBlockMin < ABOUT_BLOQUE_MIN ? 'warn' : '');
   aboutFila(g, 'WiFi', d.rssi + ' dBm', d.rssi < -80 ? 'warn' : '');
+  if (d.txPower != null) aboutFila(g, 'Potencia WiFi', String(d.txPower).replace('.', ',') + ' dBm');
   aboutFila(g, 'SD', d.sdMB + ' MB a ' + d.sdSpeed + ' MHz');
   aboutFila(g, 'CPU', d.cpuMHz + ' MHz');
   aboutFila(g, 'Firmware en flash', d.sketchKB + ' KB de ' + d.slotKB + ' KB (' + pctFw + '%)', pctFw > 90 ? 'warn' : '');
