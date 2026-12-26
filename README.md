@@ -1,7 +1,7 @@
 # ✨ Retro Pixel LED Lite
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versión-3.1.9-blue">
+  <img alt="Versión" src="https://img.shields.io/badge/versión-3.2.0-blue">
   <img alt="Plataforma" src="https://img.shields.io/badge/plataforma-ESP32-informational">
   <img alt="Licencia" src="https://img.shields.io/badge/licencia-MIT-green">
   <img alt="Estado" src="https://img.shields.io/badge/estado-activo-success">
@@ -45,7 +45,7 @@ Y el reloj tiene vida propia: **relojes dinámicos** animados con personajes y e
 
 ## 📑 Índice
 
-1. [🆕 Novedades de la versión actual](#-novedades-de-la-versión-v319-lite)
+1. [🆕 Novedades de la versión actual](#-novedades-de-la-versión-v320-lite)
 2. [🚀 Guía rápida](#-guía-rápida-primeros-pasos)
 3. [🎛️ Funciones principales](#️-funciones-principales)
    - [🖥️ Menú OSD](#️-menú-osd-navegación-inteligente)
@@ -69,7 +69,7 @@ Y el reloj tiene vida propia: **relojes dinámicos** animados con personajes y e
 6. [🕹️ Integración con Arcade](#️-integración-con-arcade-batocera-recalbox-retrobat-o-replayos)
 7. [🏠 Integración con Home Assistant](#-integración-con-home-assistant-guía-completa)
 8. [🧠 Arquitectura interna / Core Lite](#-arquitectura-interna--core-lite)
-9. [📜 Historial de cambios detallado](#-historial-de-cambios-detallado-v300--v319)
+9. [📜 Historial de cambios detallado](#-historial-de-cambios-detallado-v300--v320)
 10. [🛒 Lista de materiales](#-lista-de-materiales)
 11. [🔌 Conexiones (Pinout)](#-conexiones)
 12. [🛠️ Roadmap](#️-roadmap)
@@ -77,16 +77,12 @@ Y el reloj tiene vida propia: **relojes dinámicos** animados con personajes y e
 
 ---
 
-## 🆕 Novedades de la versión v3.1.9 Lite
+## 🆕 Novedades de la versión v3.2.0 Lite
 
-- **🧩 Ajustes para paneles problemáticos (`CLKPHASE` y `DRIVER`):** si tu panel se ve en blanco, desplazado, con ruido o con fantasmas, ahora puedes probar la fase del reloj y el chip driver (`SHIFTREG`, `FM6124`, `FM6126A`, `ICN2038S`, `MBI5124`, `SM5266P` o `DP3246`) desde `config.ini`, el menú OSD (Ajustes avanzados) y la PWA (Hardware). Se aplican al reiniciar. Por defecto todo queda como antes.
-- **🐢 Velocidad de los GIFs (`GIF_DELAY_PCT`):** retardo entre fotogramas en %: `100` = velocidad real del GIF y, cuanto mayor, más lento (por defecto `150`). Se cambia desde `config.ini` (25–400), el menú OSD (*Ajustes avanzados → Delay GIF*) y la PWA (sección *GIF*), y se nota al instante, sin reiniciar.
-- **📂 Explorador de archivos de la SD en la PWA:** botón 📁 para navegar por la tarjeta, **descargar**, **subir** (con porcentaje de progreso), **borrar** y **crear carpetas** por WiFi. Si subes un `config.ini`, el anterior se guarda como `config.ini.bak` y el panel se reinicia para aplicarlo. Viene **desactivado**: actívalo con `EXPLORADOR_ENABLE=1` o en *Ajustes → Archivos*. *(No confundir con «Explorador SD» del menú OSD, que arranca el servidor FTP.)*
-- **💬 Texto entre los GIFs:** igual que el reloj, el texto puede salir cada *N* GIFs durante unos segundos (`AUTO_TEXT_INT` y `TEXT_DURATION`). Usa el último texto enviado desde la PWA, con su color, fuente, velocidad y efecto. Ese texto **se guarda en la memoria del panel** y sigue ahí tras un reinicio.
-- **🔧 Plataforma y librerías actualizadas:** el firmware se compila ahora con las **últimas versiones de las librerías** y con la plataforma **ESP32 de Arduino 3.3.13**.
-- **🖥️ Nuevo submenú OSD «Texto»:** reúne todas las opciones del texto: activar, cada cuántos GIFs, duración, color, velocidad, fuente, efecto y pausa.
+- **🧠 Menos RAM reservada por el panel:** el firmware pasaba a la librería de la matriz el ancho de *todos* los paneles encadenados (128 px con 2 paneles) en lugar del de un solo panel (64 px), y la librería lo volvía a multiplicar por el número de paneles. El resultado era una reserva de memoria DMA para 256×32 en vez de 128×32. Ahora solo se reserva la necesaria: con 2 paneles y el Double Buffer desactivado, la RAM libre al arrancar pasa de unos **70 KB a unos 100 KB** y el mayor bloque contiguo de unos 37 KB a unos 65 KB. El dibujo en pantalla no cambia; ese margen lo aprovechan el WiFi, la PWA, el idioma y las transiciones.
+- **📶 Potencia del WiFi ajustable (`WIFI_TX_POWER`):** elige la potencia de transmisión de la radio: `8` (8,5 dBm), `11`, `13`, `15`, `17` o `19` (19,5 dBm, el máximo). Por defecto **13 dBm**. Baja el valor si el panel se reinicia al usar el WiFi, y súbelo si tu router queda lejos y la señal llega justa. Se cambia desde `config.ini`, el menú OSD (*Ajustes avanzados → WiFi TX*) y la PWA (sección *Hardware*), y se aplica al instante, sin reiniciar. Con esta versión la interfaz de la PWA pasa a la **2.0.4**, así que la PWA te avisará de que hay una interfaz nueva.
 
-> ⚠️ **Al actualizar desde versiones anteriores a la v3.1.4:** desde esa versión se usa el esquema de particiones *Minimal SPIFFS* (1,9 MB para la app con OTA) y el firmware ya no cabe en el espacio antiguo. No se puede instalar por OTA: reinstálalo desde el instalador web. Se borran los datos guardados en la memoria interna (playlist activa, ajustes del temporizador); la configuración y los GIFs de la SD se conservan. Si ya tienes la v3.1.4 o la v3.1.5... puedes pasar a la v3.1.9 por OTA.
+> ⚠️ **Al actualizar desde versiones anteriores a la v3.1.4:** desde esa versión se usa el esquema de particiones *Minimal SPIFFS* (1,9 MB para la app con OTA) y el firmware ya no cabe en el espacio antiguo. No se puede instalar por OTA: reinstálalo desde el instalador web. Se borran los datos guardados en la memoria interna (playlist activa, ajustes del temporizador); la configuración y los GIFs de la SD se conservan. Si ya tienes la v3.1.4 o superior puedes pasar a la v3.0.0 por OTA.
 
 Para el detalle de versiones anteriores (marquesinas GIF en Arcade, reconexión WiFi, IP en el menú OSD...) consulta el [Historial de cambios](#-historial-de-cambios-detallado-v300--v319).
 
@@ -133,13 +129,16 @@ El sistema se controla mediante un **único botón** (o el mando IR), con una l�
 │   ├── 📄 Arcade
 │   ├── 📄 ...
 │   └── 🔙 Volver
+│
 ├── 📂 Reproducción
 │   ├── 🖼️ Modo: [GIFs / Reloj]
 │   ├── 🔀 Aleatorio: [SI / NO]
 │   ├── 🕹️ Arcade: [OFF / Batocera / Recalbox / ReplayOS/ RetroBat]
 │   └── 🔙 Volver
+│
 ├── ☀️ Brillo
 │   └── Brillo: [5% - 100%]
+│
 ├── 📶 WiFi: [ON / OFF]
 │   ├── 🔄 Activar: [SI / NO]
 │   ├── ➕ Añadir red Wifi
@@ -147,6 +146,7 @@ El sistema se controla mediante un **único botón** (o el mando IR), con una l�
 │   ├── 🏷️ IP: [192.168.1.117]
 │   ├── 🔎 Mostrar IP: [SI / NO]
 │   └── 🔙 Volver
+│
 ├── 🕒 Reloj: [ON / OFF]
 │   ├── 🔄 Activar: [SI / NO]
 │   ├── 🎨 Tipo: [Lite / Dinamico]
@@ -159,12 +159,15 @@ El sistema se controla mediante un **único botón** (o el mando IR), con una l�
 │   │   ├── 📍 Posición: [Centro, Izquierda, Derecha]
 │   │   ├── ✨ Transición: [SI / NO]
 │   │   └── 🔙 Volver
+│   │
 │   ├── 🎞️ Dinamico
 │   │   ├── 🎭 Tema: [Mario, Sonic, Back to Future, Dragon Ball....]
 │   │   ├── 🔀 Modo: [Fijo, Aleatorio, Rotar]
 │   │   ├── ⏱️ Rotar: [5, 15, 30, 60, 120]
 │   │   └── 🔙 Volver
+│   │
 │   └── 🔙 Volver
+│
 ├── 💬 Texto: [ON / OFF]
 │   ├── 🔄 Activar: [SI / NO]
 │   ├── 🖼️ Cada: [OFF, 2...10] GIFs
@@ -175,14 +178,17 @@ El sistema se controla mediante un **único botón** (o el mando IR), con una l�
 │   ├── ✨ Efecto: [Scroll, Subir, Letras, Fundido, Lluvia]
 │   ├── ⏸️ Pausa: [1, 2, 3, 5] seg
 │   └── 🔙 Volver
+│
 ├── 🌡️ Clima: [ON / OFF]
 │   ├── 🔄 Activar: [SI / NO]
 │   └── 🔙 Volver
+│
 ├── 🕒 Temporizador: [ON / OFF]
 │   ├── 🔄 Activar: [SI / NO]
 │   ├── ⏳ ON: [00:00 a 24:00]
 │   ├── ⏳ OFF: [00:00 a 24:00]
 │   └── 🔙 Volver
+│
 ├── ⚙️ Ajustes avanzados
 │   ├── ⚡ I2S Speed: [8, 10, 16, 20MHz]
 │   ├── 🔄 Refresco: [30, 60, 90, 120Hz]
@@ -192,22 +198,27 @@ El sistema se controla mediante un **único botón** (o el mando IR), con una l�
 │   ├── 🚀 Lectura SD: [4, 10, 20, 25MHz]
 │   ├── 🔁 ClkPhase: [ON / OFF]
 │   ├── 🧩 Driver: [SHIFTREG, FM6124, FM6126A, ICN2038S, MBI5124, SM5266P, DP3246]
+│   ├── 📶 WiFi TX: [8.5, 11, 13, 15, 17, 19.5 dBm]
 │   ├── 🎮 Mapeado mando IR: [On, Off, Menu, Validar, Subir, Bajar, Brillo+, Brillo-]
 │   ├── ⚠️ Reset
 │   └── 🔙 Volver
+│
 ├── 🚀 Actualización
 │   ├── 🔄 Buscar OTA
 │   ├── 🔤 Descargar idiomas
 │   └── 🔙 Volver
+│
 ├── 📂 Explorador SD
 │   ├── 🔄 Iniciar FTP
 │   └── 🔙 Volver
+│
 ├── 🌐 Idioma
 │   ├── [ES] Español
 │   ├── [EN] English
 │   ├── [FR] Français
 │   ├── ...
 │   └── 🔙 Volver
+│
 ├── 💾 Guardar
 └── 🔙 Salir
 ```
@@ -265,7 +276,7 @@ La interfaz se divide en **7 secciones**:
 
 **5️⃣ Ajustes 🛠**
 
-Edición remota de `config.ini`, organizada en 9 secciones: WiFi (SSID, contraseña, mostrar IP al iniciar, zona horaria), Hardware (nº de paneles, orden de color RGB/RBG/GBR, brillo, velocidad I2S, refresco, buffering, anti-ghosting, chip driver y fase del reloj), GIF (retardo entre fotogramas), Archivos (activar el explorador de la SD), Arcade (Batocera, Recalbox, ReplayOS o ninguno), Texto deslizante (activar, intervalo y duración entre GIFs), Reloj (activo, transición con partículas, intervalo, duración, estilo, color), Clima (activar, ciudad, API key, intervalo, texto sobre el reloj) e Idioma (ES, EN, FR...).
+Edición remota de `config.ini`, organizada en 9 secciones: WiFi (SSID, contraseña, mostrar IP al iniciar, zona horaria), Hardware (nº de paneles, orden de color RGB/RBG/GBR, brillo, velocidad I2S, refresco, buffering, anti-ghosting, chip driver, fase del reloj y potencia del WiFi), GIF (retardo entre fotogramas), Archivos (activar el explorador de la SD), Arcade (Batocera, Recalbox, ReplayOS o ninguno), Texto deslizante (activar, intervalo y duración entre GIFs), Reloj (activo, transición con partículas, intervalo, duración, estilo, color), Clima (activar, ciudad, API key, intervalo, texto sobre el reloj) e Idioma (ES, EN, FR...).
 
 Reinicio automático tras guardar, solo si el cambio lo requiere.
 
@@ -546,7 +557,7 @@ El archivo `config.ini` está en la carpeta [Contenido SD](https://github.com/fj
 
 ```ini
 # ============================================================
-# 🕹️ RETRO PIXEL LED LITE v3.1.9 - ARCHIVO DE CONFIGURACIÓN
+# 🕹️ RETRO PIXEL LED LITE v3.2.0 - ARCHIVO DE CONFIGURACIÓN
 # ============================================================
 # Nota: No dejes espacios alrededor del símbolo '='.
 # Ejemplo correcto: BRIGHTNESS=40
@@ -583,6 +594,8 @@ SD_SPEED=10
 CLKPHASE=0
 # Chip driver del panel: SHIFTREG (por defecto), FM6124, FM6126A, ICN2038S, MBI5124, SM5266P, DP3246
 DRIVER=SHIFTREG
+# Potencia de transmision WiFi en dBm: 8 (8.5), 11, 13, 15, 17 o 19 (19.5, maximo). Baja el valor si el panel se reinicia al usar WiFi
+WIFI_TX_POWER=13
 # Retardo entre fotogramas de los GIFs en %: 100 = velocidad real, mayor = más lento (75-200)
 GIF_DELAY_PCT=150
 
@@ -757,6 +770,7 @@ Detalles técnicos de cómo funciona el sistema por dentro:
 
 - **📡 Control IR y mapeado dinámico:** mandos infrarrojos con mapeado de funciones desde el menú OSD (brillo, navegación, power toggle, confirmación).
 - **📂 Servidor FTP de mantenimiento:** gestión inalámbrica de `config.ini` y playlists sin extraer la MicroSD.
+- **🧠 Memoria DMA ajustada:** `HUB75_I2S_CFG` recibe el ancho de un solo panel (`PANEL_RES_X`) y el número de paneles encadenados; la librería calcula el ancho total. El origen de dibujo (`offset`) es 0 y el ancho visible total se guarda en `panelW`.
 - **Anti-Panic RAM Management:** vigilancia del *heap* — si el DMA no puede asignar memoria tras usar WiFi, conmuta a Single Buffer para garantizar estabilidad.
 - **Motor de búsqueda binaria (Arcade):** localiza marquesinas entre miles de archivos en milisegundos, saltando directamente a la posición en la SD gracias a índices ordenados alfabéticamente — no "escanea" carpetas.
 - **Memoria adaptativa (Single/Double Buffer):** Double Buffer para fluidez total en GIFs; conmuta a Single Buffer en modo Arcade al cargar bitmaps de alta definición.
@@ -778,10 +792,12 @@ Detalles técnicos de cómo funciona el sistema por dentro:
 
 ---
 
-## 📜 Historial de cambios detallado (v3.0.0 → v3.1.9)
+## 📜 Historial de cambios detallado (v3.0.0 → v3.2.0)
 
 | Característica | Detalle técnico | Beneficio |
 | :--- | :--- | :--- |
+| **🧠 Reserva DMA del panel** | `HUB75_I2S_CFG` recibía el ancho de toda la cadena (`PANEL_RES_X * PANEL_CHAIN`) y la librería lo volvía a multiplicar por el número de paneles, así que el DMA se dimensionaba para 256×32 con 2 paneles. Ahora recibe `PANEL_RES_X` (un panel) y el origen de dibujo `offset` pasa a 0; el ancho visible total se guarda en `panelW` y sustituye a `offset` donde se usaba como ancho (línea separadora de los submenús, centrado de GIFs y de texto, límite de ancho). | **Unos 30 KB más de RAM libre** (de ~70 a ~100 KB al arrancar con 2 paneles y Double Buffer desactivado) y un bloque contiguo mayor (de ~37 a ~65 KB). |
+| **📶 `WIFI_TX_POWER`** | Ajuste de la potencia de transmisión del WiFi (`WiFi.setTxPower`): 8 (8,5 dBm), 11, 13, 15, 17 o 19 (19,5 dBm); 13 por defecto y un valor no válido vuelve a 13. Editable desde `config.ini`, el menú OSD (*Ajustes avanzados → WiFi TX*), la PWA (Hardware) y `GET`/`POST /config`. Se aplica al conectar, al reconectar, antes de actualizar el clima y al guardar desde la PWA, sin reiniciar; *Salir sin guardar* restaura el valor guardado. La PWA sube a la versión 2.0.4. | **Ajustar la radio a tu instalación:** baja la potencia si el panel se reinicia al usar WiFi, o súbela si la señal llega justa. |
 | **🔧 Actualización de librerías y plataforma** | Todas las librerías actualizadas a su última versión y plataforma ESP32 de Arduino actualizada a la **3.3.13**. | **Base más actual** y con las correcciones de las dependencias. |
 | **🧩 `CLKPHASE` y `DRIVER`** | Ajustes en `config.ini`, menú OSD y PWA. `DRIVER` rellena `driver` y `line_decoder` de la librería de la matriz: `FM6124`, `FM6126A`, `ICN2038S` y `MBI5124` van al `driver`; `SM5266P` fija `line_decoder`; `DP3246` usa `driver DP3246` con `line_decoder TYPE595`. Se aplican al crear el DMA (requieren reinicio). | **Compatibilidad con más paneles** sin recompilar. |
 | **🐢 `GIF_DELAY_PCT`** | La constante pasa a ser un ajuste (25–400 %) editable desde `config.ini`, OSD y PWA, y se aplica en el siguiente fotograma. | **Velocidad de los GIFs a tu gusto**, sin reiniciar. |
