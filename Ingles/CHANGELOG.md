@@ -1,5 +1,31 @@
 ## 📝 Changelog
 
+### [v3.2.0] - 2026-12-26
+**Retro Pixel LED Lite: "Memory and WiFi"**
+
+#### ✨ Added
+* **WiFi power (`WIFI_TX_POWER`):** lets you choose the radio's transmit power: `8` (8.5 dBm), `11`, `13`, `15`, `17` or `19` (19.5 dBm, the maximum). Default: `13`. Change it from `config.ini`, the OSD (*Advanced settings → WiFi TX*) and the PWA (*Hardware* section); it applies instantly, with no restart. Useful to lower the power if the panel reboots when using WiFi, or to raise it if the signal is borderline.
+* **PWA 2.0.4:** new *WiFi power* field in the Hardware section of Settings.
+
+#### 🐛 Fixed
+* **Panel DMA memory allocation:** the firmware passed the matrix library the width of all the chained panels (128 px with 2 panels) instead of the width of a single panel (64 px), and the library multiplied it again by the number of panels. The DMA was sized for 256×32 instead of 128×32. With 2 panels and Double Buffer off, free RAM at boot goes from about 70 KB to about 100 KB and the largest contiguous block from about 37 KB to about 65 KB. What is drawn on screen does not change.
+
+#### ⚙️ Improvements / Internal Changes
+* **Panel width:** `HUB75_I2S_CFG` receives `PANEL_RES_X` (one panel) and the number of chained panels. The drawing origin `offset` becomes 0 and the total visible width is stored in `panelW`, which replaces `offset` wherever it was used as a width (submenu separator line, GIF width limit and centering, text width limit and centering).
+* **`WIFI_TX_POWER`:** uses `WiFi.setTxPower` and is applied on connect, on reconnect, before the weather update and when saving from the PWA. *Exit without saving* restores the saved value. An invalid value falls back to 13.
+* **`GET/POST /config`:** new `WIFI_TX_POWER` field. `POST` applies it without a restart.
+* **OSD menu:** *Advanced settings* goes from 11 to 12 entries (*WiFi TX* after Driver).
+* **Languages:** new optional key `SUBMENU_AVANZADO.wifitx`. If it is missing, the menu uses its fallback text.
+* **`config.ini`:** new `WIFI_TX_POWER` key with an explanatory comment.
+
+#### ⚠️ Update note
+* **From v3.1.4 or later** you can move to v3.2.0 over OTA.
+* To see the new option in the PWA when it is served from the SD card, tap **UPDATE INTERFACE** on 🔄. For the new menu text, tap **Download languages**.
+* If your `config.ini` has no `WIFI_TX_POWER`, 13 dBm is used. Earlier versions did not set it and used the ESP32 factory value, normally the maximum (19.5 dBm). If you notice less range after updating, raise the value.
+* If the panel reboots when using WiFi, try a lower value.
+
+---
+
 ### [v3.1.9] - 2026-12-13
 **Retro Pixel LED Lite: "Compatibility"**
 
