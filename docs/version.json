@@ -3,7 +3,7 @@
   "web": 204,
   "url": "https://github.com/fjgordillo86/RetroPixelLED-Lite/raw/refs/heads/main/docs/firmware.bin",
   "notes": [
-    "Fix fuga de RAM.",
+    "Menos RAM reservada por el panel.",
     "Ajuste para modificar potencia WiFi."
   ]
 }
