@@ -1,7 +1,7 @@
 # ✨ Retro Pixel LED Lite
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-3.1.9-blue">
+  <img alt="Version" src="https://img.shields.io/badge/version-3.2.0-blue">
   <img alt="Platform" src="https://img.shields.io/badge/platform-ESP32-informational">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Status" src="https://img.shields.io/badge/status-active-success">
@@ -45,7 +45,7 @@ And the clock has a life of its own: animated **dynamic clocks** featuring chara
 
 ## 📑 Table of Contents
 
-1. [🆕 What's new in the current version](#-whats-new-in-v319-lite)
+1. [🆕 What's new in the current version](#-whats-new-in-v320-lite)
 2. [🚀 Quick Guide](#-quick-guide-getting-started)
 3. [🎛️ Main Features](#️-main-features)
    - [🖥️ OSD Menu](#️-osd-menu-smart-navigation)
@@ -69,7 +69,7 @@ And the clock has a life of its own: animated **dynamic clocks** featuring chara
 6. [🕹️ Arcade Integration](#️-arcade-integration-batocera-recalbox-retrobat-or-replayos)
 7. [🏠 Home Assistant Integration](#-home-assistant-integration-complete-guide)
 8. [🧠 Internal Architecture / Core Lite](#-internal-architecture--core-lite)
-9. [📜 Detailed Changelog](#-detailed-changelog-v300--v319)
+9. [📜 Detailed Changelog](#-detailed-changelog-v300--v320)
 10. [🛒 Bill of Materials](#-bill-of-materials)
 11. [🔌 Connections (Pinout)](#-connections)
 12. [🛠️ Roadmap](#️-roadmap)
@@ -77,24 +77,13 @@ And the clock has a life of its own: animated **dynamic clocks** featuring chara
 
 ---
 
-## 🆕 What's New in v3.1.9 Lite
+## 🆕 What's New in v3.2.0 Lite
 
-- **🧩 Settings for problematic panels (`CLKPHASE` and `DRIVER`):** if your panel shows a blank, shifted, noisy, or ghosted image, you can now try the clock phase and the driver chip (`SHIFTREG`, `FM6124`, `FM6126A`, `ICN2038S`, `MBI5124`, `SM5266P`, or `DP3246`) from `config.ini`, the OSD menu (Advanced Settings), and the PWA (Hardware). They take effect after a reboot. By default, everything stays as before.
-- **🐢 GIF speed (`GIF_DELAY_PCT`):** frame delay in %: `100` = real GIF speed and, the higher the value, the slower it plays (default `150`). Change it from `config.ini` (25–400), the OSD menu (*Advanced Settings → Delay GIF*), and the PWA (*GIF* section); it takes effect instantly, with no reboot.
-- **📂 SD card file explorer in the PWA:** 📁 button to browse the card, **download**, **upload** (with a progress percentage), **delete**, and **create folders** over WiFi. If you upload a `config.ini`, the previous one is saved as `config.ini.bak` and the panel reboots to apply the new one. It ships **disabled**: enable it with `EXPLORADOR_ENABLE=1` or in *Settings → Files*. *(Not to be confused with "SD Explorer" in the OSD menu, which starts the FTP server.)*
-- **💬 Text between GIFs:** like the clock, the text can appear every *N* GIFs for a few seconds (`AUTO_TEXT_INT` and `TEXT_DURATION`). It uses the last text sent from the PWA, with its color, font, speed, and effect. That text is **stored in the panel's memory** and is still there after a reboot.
-- **🔧 Updated platform and libraries:** the firmware is now built with the **latest versions of the libraries** and the **Arduino ESP32 platform 3.3.13**.
-- **🖥️ New "Text" OSD submenu:** gathers all the text options: enable, every how many GIFs, duration, color, speed, font, effect, and pause.
+- **🧠 Less RAM reserved by the panel:** the firmware passed the matrix library the width of *all* the chained panels (128 px with 2 panels) instead of the width of a single panel (64 px), and the library multiplied it again by the number of panels. The result was DMA memory reserved for 256×32 instead of 128×32. Now only what is needed is reserved: with 2 panels and Double Buffer off, free RAM at boot goes from about **70 KB to about 100 KB** and the largest contiguous block from about 37 KB to about 65 KB. What you see on the panel does not change; that headroom is used by WiFi, the PWA, the language files and the transitions.
+- **📶 Adjustable WiFi power (`WIFI_TX_POWER`):** choose the radio's transmit power: `8` (8.5 dBm), `11`, `13`, `15`, `17` or `19` (19.5 dBm, the maximum). Default: **13 dBm**. Lower it if the panel reboots when using WiFi, and raise it if your router is far away and the signal is borderline. Change it from `config.ini`, the OSD menu (*Advanced settings → WiFi TX*) and the PWA (*Hardware* section); it applies instantly, with no restart. This version also brings PWA interface **2.0.4**, so the PWA will tell you a new interface is available.
 
-### 🔙 What's New in v3.1.8
 
-- **💬 Text entrance effects:** In addition to scrolling, messages can now enter with **Rise**, **Letter by letter**, **Fade**, or **Letter rain**. It stays static for a few seconds (1 to 15 s pause) and repeats until you send another message or press Stop. Selectable from the PWA under `Home → Text`.
-- **📄 Long texts with effects:** If the text does not fit on the panel, it is split by words into pages, and each page performs its entrance, pause, and exit with the chosen effect. If a single word is wider than the panel (or the text exceeds 24 pages), it falls back to standard scrolling.
-- **✅ Choose which dynamic clocks appear:** In **Random** and **Rotate** modes, check or uncheck each theme with a tap; the panel only uses the selected ones. Your selection is saved in `config.ini` (`DYN_MASK`). With all selected, everything works just as before.
-- **🦆 New dynamic clock: Duck Hunt (8-bit).** Now featuring **28 themes**.
-- **🔁 Backward compatible:** A message sent without an effect (Home Assistant, older PWA versions) continues scrolling as usual.
-
-> ⚠️ **When updating from versions prior to v3.1.4:** since that version, the *Minimal SPIFFS* partition scheme is used (1.9 MB for the app with OTA) and the firmware no longer fits in the old space. It cannot be installed via OTA: reinstall it from the web installer. Data saved in internal memory will be erased (active playlist, timer settings); settings and GIFs on the SD card are preserved. If you already have v3.1.4 or v3.1.5... you can upgrade to v3.1.9 via OTA.
+> ⚠️ **When updating from versions prior to v3.1.4:** since that version, the *Minimal SPIFFS* partition scheme is used (1.9 MB for the app with OTA) and the firmware no longer fits in the old space. It cannot be installed via OTA: reinstall it from the web installer. Data saved in internal memory will be erased (active playlist, timer settings); settings and GIFs on the SD card are preserved. If you already have v3.1.4 or v3.1.5... you can upgrade to v3.2.0 via OTA.
 
 For details on previous versions (Arcade GIF marquees, WiFi reconnection, IP in OSD menu...), see the [Detailed Changelog](#-detailed-changelog-v300--v319).
 
@@ -141,13 +130,16 @@ The system is controlled via a **single physical button** (or the IR remote cont
 │   ├── 📄 Arcade
 │   ├── 📄 ...
 │   └── 🔙 Back
+│
 ├── 📂 Playback
 │   ├── 🖼️ Mode: [GIFs / Clock]
 │   ├── 🔀 Random: [YES / NO]
 │   ├── 🕹️ Arcade: [OFF / Batocera / Recalbox / ReplayOS / RetroBat]
 │   └── 🔙 Back
+│
 ├── ☀️ Brightness
 │   └── Brightness: [5% - 100%]
+│
 ├── 📶 WiFi: [ON / OFF]
 │   ├── 🔄 Activate: [YES / NO]
 │   ├── ➕ Add WiFi network
@@ -155,6 +147,7 @@ The system is controlled via a **single physical button** (or the IR remote cont
 │   ├── 🏷️ IP: [192.168.1.117]
 │   ├── 🔎 Show IP: [YES / NO]
 │   └── 🔙 Back
+│
 ├── 🕒 Horloge : [ON / OFF]
 │   ├── 🔄 Activer : [OUI / NON]
 │   ├── 🎨 Type : [Lite / Dynamique]
@@ -167,12 +160,15 @@ The system is controlled via a **single physical button** (or the IR remote cont
 │   │   ├── 📍 Position : [Centre, Gauche, Droite]
 │   │   ├── ✨ Transition : [OUI / NON]
 │   │   └── 🔙 Retour
+│   │
 │   ├── 🎞️ Dynamique
 │   │   ├── 🎭 Thème : [Mario, Sonic, Back to Future, Dragon Ball....]
 │   │   ├── 🔀 Mode : [Fixe, Aléatoire, Rotation]
 │   │   ├── ⏱️ Rotation : [5, 15, 30, 60, 120]
 │   │   └── 🔙 Retour
+│   │
 │   └── 🔙 Retour
+│
 ├── 💬 Text: [ON / OFF]
 │   ├── 🔄 Activate: [YES / NO]
 │   ├── 🖼️ Every: [OFF, 2...10] GIFs
@@ -183,14 +179,17 @@ The system is controlled via a **single physical button** (or the IR remote cont
 │   ├── ✨ Effect: [Scroll, Rise, Letters, Fade, Rain]
 │   ├── ⏸️ Pause: [1, 2, 3, 5] sec
 │   └── 🔙 Back
+│
 ├── 🌡️ Weather: [ON / OFF]
 │   ├── 🔄 Activate: [YES / NO]
 │   └── 🔙 Back
+│
 ├── 🕒 Timer: [ON / OFF]
 │   ├── 🔄 Activate: [YES / NO]
 │   ├── ⏳ ON: [00:00 to 24:00]
 │   ├── ⏳ OFF: [00:00 to 24:00]
 │   └── 🔙 Back
+│
 ├── ⚙️ Advanced Settings
 │   ├── ⚡ I2S Speed: [8, 10, 16, 20MHz]
 │   ├── 🔄 Refresh Rate: [30, 60, 90, 120Hz]
@@ -203,19 +202,23 @@ The system is controlled via a **single physical button** (or the IR remote cont
 │   ├── 🎮 IR Remote Mapping: [On, Off, Menu, Validate, Up, Down, Brightness+, Brightness-]
 │   ├── ⚠️ Reset
 │   └── 🔙 Back
+│
 ├── 🚀 Update
 │   ├── 🔄 Check OTA
 │   ├── 🔤 Download Languages
 │   └── 🔙 Back
+│
 ├── 📂 SD Explorer
 │   ├── 🔄 Start FTP
 │   └── 🔙 Back
+│
 ├── 🌐 Language
 │   ├── [ES] Español
 │   ├── [EN] English
 │   ├── [FR] Français
 │   ├── ...
 │   └── 🔙 Back
+│
 ├── 💾 Save
 └── 🔙 Exit
 ```
@@ -273,7 +276,7 @@ The interface is divided into **7 sections**:
 
 **5️⃣ Settings 🛠**
 
-Remote editing of `config.ini`, organized into 9 sections: Wi-Fi (SSID, password, show IP on boot, time zone), Hardware (number of panels, RGB/RBG/GBR color order, brightness, I2S speed, refresh rate, buffering, anti-ghosting, driver chip and clock phase), GIF (frame delay), Files (enable the SD explorer), Arcade (Batocera, Recalbox, ReplayOS, or none), Scrolling Text (enable, interval and duration between GIFs), Clock (enabled, particle transition, interval, duration, style, color), Weather (enable, city, API key, interval, text over clock), and Language (ES, EN, FR...).
+Remote editing of `config.ini`, organized into 9 sections: Wi-Fi (SSID, password, show IP on boot, time zone), Hardware (number of panels, RGB/RBG/GBR color order, brightness, I2S speed, refresh rate, buffering, anti-ghosting, driver chip, clock phase and WiFi power), GIF (frame delay), Files (enable the SD explorer), Arcade (Batocera, Recalbox, ReplayOS, or none), Scrolling Text (enable, interval and duration between GIFs), Clock (enabled, particle transition, interval, duration, style, color), Weather (enable, city, API key, interval, text over clock), and Language (ES, EN, FR...).
 
 Automatic reboot after saving, only when the change requires it.
 
@@ -553,7 +556,7 @@ The `config.ini` file is located in the [Contenido SD](https://github.com/fjgord
 
 ```ini
 # ============================================================
-# 🕹️ RETRO PIXEL LED LITE v3.1.9 - CONFIGURATION FILE
+# 🕹️ RETRO PIXEL LED LITE v3.2.0 - CONFIGURATION FILE
 # ============================================================
 # Note: Do not leave spaces around the '=' symbol.
 # Correct example: BRIGHTNESS=40
@@ -590,6 +593,8 @@ SD_SPEED=10
 CLKPHASE=0
 # Panel driver chip: SHIFTREG (default), FM6124, FM6126A, ICN2038S, MBI5124, SM5266P, DP3246
 DRIVER=SHIFTREG
+# WiFi transmit power in dBm: 8 (8.5), 11, 13, 15, 17, or 19 (19.5, maximum). Lower the value if the panel restarts when using WiFi.
+WIFI_TX_POWER=13
 # GIF frame delay in %: 100 = real speed, higher = slower (75-200)
 GIF_DELAY_PCT=150
 
@@ -764,6 +769,7 @@ Technical details describing internal system operations:
 
 - **📡 Dynamic IR Control & Mapping:** Infraded remotes with runtime function mapping configurable via OSD (brightness, menu navigation, power toggle, selection confirm).
 - **📂 Maintenance FTP Server:** Wireless file system management for `config.ini` and playlists without removing the MicroSD card.
+- **🧠 Tuned DMA memory:** `HUB75_I2S_CFG` receives the width of a single panel (`PANEL_RES_X`) and the number of chained panels; the library computes the total width. The drawing origin (`offset`) is 0 and the total visible width is stored in `panelW`.
 - **Anti-Panic RAM Management:** Heap allocation monitoring — if DMA memory allocation fails after WiFi initialization, the system gracefully switches to Single Buffer mode to guarantee stability.
 - **Binary Search Engine (Arcade):** Locates game marquees across thousands of files within milliseconds, jumping directly to exact byte offsets on the SD card using alphabetically sorted indices — avoids scanning directory listings.
 - **Adaptive Memory Management (Single/Double Buffer):** Double Buffer for smooth GIF frame transitions; dynamically switches to Single Buffer in Arcade mode to process high-resolution bitmap assets.
@@ -785,10 +791,12 @@ Technical details describing internal system operations:
 
 ---
 
-## 📜 Detailed Changelog (v3.0.0 → v3.1.9)
+## 📜 Detailed Changelog (v3.0.0 → v3.2.0)
 
 | Feature | Technical Detail | Benefit |
 | :--- | :--- | :--- |
+| **🧠 Panel DMA allocation** | `HUB75_I2S_CFG` was given the width of the whole chain (`PANEL_RES_X * PANEL_CHAIN`) and the library multiplied it again by the number of panels, so the DMA was sized for 256×32 with 2 panels. It now receives `PANEL_RES_X` (one panel) and the drawing origin `offset` becomes 0; the total visible width is stored in `panelW` and replaces `offset` wherever it was used as a width (submenu separator line, GIF and text centering, width limit). | **About 30 KB more free RAM** (from ~70 to ~100 KB at boot with 2 panels and Double Buffer off) and a larger contiguous block (from ~37 to ~65 KB). |
+| **📶 `WIFI_TX_POWER`** | WiFi transmit power setting (`WiFi.setTxPower`): 8 (8.5 dBm), 11, 13, 15, 17 or 19 (19.5 dBm); 13 by default, and an invalid value falls back to 13. Editable from `config.ini`, the OSD menu (*Advanced settings → WiFi TX*), the PWA (Hardware) and `GET`/`POST /config`. It is applied on connect, on reconnect, before the weather update and when saving from the PWA, with no restart; *Exit without saving* restores the saved value. The PWA moves to version 2.0.4. | **Tune the radio to your setup:** lower the power if the panel reboots when using WiFi, or raise it if the signal is borderline. |
 | **🔧 Updated libraries and platform** | All libraries updated to their latest version and the Arduino ESP32 platform updated to **3.3.13**. | **A more current base**, with the fixes of the dependencies. |
 | **🧩 `CLKPHASE` and `DRIVER`** | Settings in `config.ini`, OSD menu, and PWA. `DRIVER` fills both `driver` and `line_decoder` of the matrix library: `FM6124`, `FM6126A`, `ICN2038S`, and `MBI5124` go to `driver`; `SM5266P` sets `line_decoder`; `DP3246` uses `driver DP3246` with `line_decoder TYPE595`. Applied when the DMA is created (reboot required). | **Compatibility with more panels** without recompiling. |
 | **🐢 `GIF_DELAY_PCT`** | The constant becomes a setting (25–400 %) editable from `config.ini`, OSD, and PWA, applied on the next frame. | **GIF speed to your taste**, with no reboot. |
